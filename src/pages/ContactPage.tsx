@@ -1,0 +1,270 @@
+import { useState, type FormEvent } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  MapPin, Phone, Mail, Clock, Send, CheckCircle2, ChevronDown,
+  MessageCircleHeart, HandHeart, CalendarCheck,
+} from "lucide-react";
+import { Reveal, SectionHeading, PageHero } from "../components/ui";
+import { THEMES, type Variant } from "../themes";
+import { IMAGES } from "../data/content";
+
+const FAQS = [
+  {
+    q: "How can I request a health camp or program in my village?",
+    a: "Simply send us a message with your village name, block/district and approximate number of people. Our field team calls back within 1–2 working days to plan dates with your panchayat or school.",
+  },
+  {
+    q: "Do you charge any fee for camps, tuitions or legal aid?",
+    a: "No. All Foundation services — health camps, learning centres, plantation, legal guidance and SHG training — are completely free for the community, forever.",
+  },
+  {
+    q: "Can our school or organisation partner with the Foundation?",
+    a: "Yes! We love partnering with schools, CSR teams and local groups. Choose 'Partnership' in the subject dropdown and tell us your idea — we will schedule a meeting.",
+  },
+  {
+    q: "How do I volunteer as a teacher, doctor or helper?",
+    a: "Mention 'Volunteering' in your message along with your skill and city. Weekend and remote volunteering options are available for most programs.",
+  },
+];
+
+const SUBJECTS = ["Request a program / camp", "Admission / learning support", "Health support", "Legal guidance", "Livelihood / SHG help", "Partnership", "Volunteering", "Other question"];
+
+export default function ContactPage({ variant }: { variant: Variant }) {
+  const t = THEMES[variant];
+  const isA = variant === "A";
+  const [form, setForm] = useState({ name: "", phone: "", email: "", subject: SUBJECTS[0], message: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sent, setSent] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (form.name.trim().length < 2) errs.name = "Please enter your full name.";
+    if (!/^[6-9]\d{9}$/.test(form.phone.replace(/\s/g, ""))) errs.phone = "Enter a valid 10-digit mobile number.";
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "Enter a valid email or leave it blank.";
+    if (form.message.trim().length < 10) errs.message = "Please write at least a few words (10+ characters).";
+    setErrors(errs);
+    if (Object.keys(errs).length === 0) setSent(true);
+  };
+
+  const inputCls = (bad?: string) =>
+    `w-full border-2 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 ${
+      isA ? "rounded-lg" : "rounded-2xl"
+    } ${
+      bad
+        ? "border-red-400 focus:border-red-500"
+        : isA
+          ? "border-[#E3D3A8] focus:border-[#0A1F44]"
+          : "border-[#065F46]/15 focus:border-[#FF7A29]"
+    }`;
+
+  return (
+    <div className={`${t.pageBg} transition-colors duration-500`}>
+      <PageHero
+        variant={variant}
+        eyebrow="CONTACT US · WE REPLY FAST"
+        title={isA ? <>Let's start a <em className="text-[#F6C453]">conversation</em></> : <>Let's start a conversation 💬</>}
+        subtitle="One page, one form, one promise — every message is read by a real human and answered within 1–2 working days."
+        image={IMAGES.handsUnity}
+      />
+
+      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
+        <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          {/* left: info cards */}
+          <div className="space-y-4">
+            <SectionHeading
+              variant={variant}
+              align="left"
+              eyebrow="REACH US DIRECTLY"
+              title={isA ? <>Visit, call or <em className="text-[#C77F00]">write to us</em></> : <>Visit, call or write 📍</>}
+            />
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {[
+                { icon: MapPin, h: "Our Address", p: "Seva Bhawan, Near Central Park, Jaipur, Rajasthan 302001" },
+                { icon: Phone, h: "Call Us", p: "+91 141 000 0000 · +91 98290 00000" },
+                { icon: Mail, h: "Email Us", p: "hello@veenapaliwalfoundation.org" },
+                { icon: Clock, h: "Open Hours", p: "Mon – Sat · 9:00 AM – 6:00 PM" },
+              ].map((c, i) => (
+                <Reveal key={c.h} delay={i * 0.06}>
+                  <div className={`flex h-full gap-3.5 border bg-white p-5 shadow-md ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center text-white ${isA ? "rounded-lg bg-[#0A1F44]" : "rounded-2xl"}`} style={isA ? {} : { background: ["#065F46", "#FF7A29", "#E9A100", "#0A7A5B"][i] }}>
+                      <c.icon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className={`text-[13px] font-black ${t.primaryText}`}>{c.h.toUpperCase()}</p>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{c.p}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            {/* mini highlights */}
+            <Reveal delay={0.15}>
+              <div className={`grid grid-cols-3 gap-3 bg-gradient-to-r p-4 text-center text-white ${t.gradientCta} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
+                {[
+                  { icon: MessageCircleHeart, v: "< 48 hrs", l: "Reply time" },
+                  { icon: HandHeart, v: "100%", l: "Free services" },
+                  { icon: CalendarCheck, v: "6 days", l: "Open weekly" },
+                ].map((s) => (
+                  <div key={s.l}>
+                    <s.icon className="mx-auto h-5 w-5 opacity-80" />
+                    <p className="mt-1 text-base font-black">{s.v}</p>
+                    <p className="text-[10px] font-bold tracking-[0.2em] text-white/60">{s.l.toUpperCase()}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            {/* map-like card */}
+            <Reveal delay={0.2}>
+              <div className={`relative overflow-hidden border ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
+                <img src={IMAGES.mistyMorning} alt="Jaipur region" className="h-44 w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-white">
+                  <MapPin className={`h-5 w-5 ${isA ? "text-[#F6C453]" : "text-[#FFC93C]"}`} />
+                  <p className="text-[13px] font-bold">Serving Jaipur district + 240 villages across Rajasthan</p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* right: form */}
+          <Reveal delay={0.1}>
+            <div className={`relative overflow-hidden border bg-white shadow-2xl ${t.cardBorder} ${isA ? "rounded-2xl" : "rounded-[2.5rem]"}`}>
+              <div className={`px-6 py-5 text-white sm:px-8 ${isA ? "bg-[#0A1F44]" : "bg-[#065F46]"}`}>
+                <p className={`text-lg font-bold ${t.displayFont}`}>Send us a message</p>
+                <p className="text-[13px] text-white/65">Fields marked * are required. We never share your details.</p>
+              </div>
+
+              <AnimatePresence mode="wait">
+                {sent ? (
+                  <motion.div
+                    key="ok"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex flex-col items-center px-8 py-14 text-center"
+                  >
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.15 }}
+                      className={`flex h-20 w-20 items-center justify-center rounded-full ${isA ? "bg-[#0A1F44]" : "bg-[#065F46]"}`}
+                    >
+                      <CheckCircle2 className={`h-10 w-10 ${isA ? "text-[#F6C453]" : "text-[#FFC93C]"}`} />
+                    </motion.span>
+                    <h3 className={`mt-5 text-2xl font-bold ${t.displayFont} ${t.primaryText}`}>
+                      Thank you, {form.name.split(" ")[0] || "friend"}!
+                    </h3>
+                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
+                      Your message about <strong>“{form.subject}”</strong> has been noted. Our team will call you on{" "}
+                      <strong>{form.phone}</strong> within 1–2 working days.
+                    </p>
+                    <div className={`mt-5 w-full max-w-sm border p-4 text-left text-[13px] text-slate-600 ${isA ? "rounded-lg border-[#E9D9AE] bg-[#FFF9EF]" : "rounded-2xl border-[#065F46]/10 bg-[#F7FCF9]"}`}>
+                      “{form.message.slice(0, 160)}{form.message.length > 160 ? "…" : ""}”
+                    </div>
+                    <button
+                      onClick={() => { setSent(false); setForm({ name: "", phone: "", email: "", subject: SUBJECTS[0], message: "" }); }}
+                      className={`mt-6 px-7 py-3 text-sm font-black ${t.btnGhost} border-2 ${isA ? "rounded-md" : "rounded-full"}`}
+                    >
+                      SEND ANOTHER MESSAGE
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key="form"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onSubmit={submit}
+                    className="space-y-4 px-6 py-6 sm:px-8"
+                    noValidate
+                  >
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">FULL NAME *</label>
+                        <input value={form.name} onChange={set("name")} placeholder="e.g. Priya Sharma" className={inputCls(errors.name)} />
+                        {errors.name && <p className="mt-1 text-xs font-semibold text-red-500">{errors.name}</p>}
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">MOBILE NUMBER *</label>
+                        <input value={form.phone} onChange={set("phone")} placeholder="10-digit mobile" inputMode="numeric" className={inputCls(errors.phone)} />
+                        {errors.phone && <p className="mt-1 text-xs font-semibold text-red-500">{errors.phone}</p>}
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">EMAIL (OPTIONAL)</label>
+                        <input value={form.email} onChange={set("email")} placeholder="you@example.com" className={inputCls(errors.email)} />
+                        {errors.email && <p className="mt-1 text-xs font-semibold text-red-500">{errors.email}</p>}
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">SUBJECT *</label>
+                        <select value={form.subject} onChange={set("subject")} className={inputCls()}>
+                          {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">YOUR MESSAGE *</label>
+                      <textarea value={form.message} onChange={set("message")} rows={5} placeholder="Tell us your village / need / idea in a few lines…" className={`${inputCls(errors.message)} resize-none`} />
+                      <div className="mt-1 flex items-center justify-between">
+                        {errors.message ? <p className="text-xs font-semibold text-red-500">{errors.message}</p> : <span />}
+                        <p className="text-[11px] font-bold text-slate-400">{form.message.length}/500</p>
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      className={`group flex w-full items-center justify-center gap-2 px-6 py-4 text-sm font-black tracking-wide shadow-xl transition hover:-translate-y-0.5 ${t.btnPrimary} ${isA ? "rounded-lg" : "rounded-2xl"}`}
+                    >
+                      SEND MESSAGE <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
+                    </button>
+                    <p className="text-center text-[11px] leading-relaxed text-slate-400">
+                      By sending, you agree to be contacted by the Foundation team. No spam, no sharing — only seva.
+                    </p>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* FAQ */}
+        <div className="mx-auto mt-14 max-w-4xl">
+          <SectionHeading
+            variant={variant}
+            eyebrow="BEFORE YOU ASK"
+            title={isA ? <>Frequently asked <em className="text-[#C77F00]">questions</em></> : <>Frequently asked questions ❓</>}
+          />
+          <div className="mt-8 space-y-3">
+            {FAQS.map((f, i) => {
+              const open = openFaq === i;
+              return (
+                <Reveal key={f.q} delay={i * 0.05}>
+                  <div className={`overflow-hidden border bg-white shadow-sm ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
+                    <button onClick={() => setOpenFaq(open ? null : i)} className="flex w-full items-center gap-3 p-5 text-left">
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center text-sm font-black text-white ${isA ? "rounded-lg bg-[#0A1F44]" : "rounded-xl bg-[#FF7A29]"}`}>Q</span>
+                      <span className={`flex-1 text-[14.5px] font-bold ${t.primaryText}`}>{f.q}</span>
+                      <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
+                    </button>
+                    <AnimatePresence>
+                      {open && (
+                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+                          <p className={`border-t px-5 py-4 pl-[4.25rem] text-sm leading-relaxed text-slate-600 ${t.cardBorder}`}>{f.a}</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
