@@ -2,11 +2,18 @@ import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin, Phone, Mail, Clock, Send, CheckCircle2, ChevronDown,
-  MessageCircleHeart, HandHeart, CalendarCheck,
+  MessageCircleHeart, HandHeart, CalendarCheck, Loader2, AlertCircle,
 } from "lucide-react";
 import { Reveal, SectionHeading, PageHero } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
 import { IMAGES } from "../data/content";
+import {
+  CONTACT_SUBJECTS,
+  isValidEmail,
+  isValidPhoneNumber,
+  submitContactForm,
+  type ContactSubject,
+} from "../services/contactApi";
 
 const FAQS = [
   {
@@ -27,32 +34,109 @@ const FAQS = [
   },
 ];
 
-const SUBJECTS = ["Request a program / camp", "Admission / learning support", "Health support", "Legal guidance", "Livelihood / SHG help", "Partnership", "Volunteering", "Other question"];
+interface ContactFormState {
+  name: string;
+  phone: string;
+  email: string;
+  subject: ContactSubject;
+  message: string;
+  website: string;
+}
+
+const INITIAL_FORM: ContactFormState = {
+  name: "",
+  phone: "",
+  email: "",
+  subject: CONTACT_SUBJECTS[0],
+  message: "",
+  website: "",
+};
 
 export default function ContactPage({ variant }: { variant: Variant }) {
   const t = THEMES[variant];
   const isA = variant === "A";
-  const [form, setForm] = useState({ name: "", phone: "", email: "", subject: SUBJECTS[0], message: "" });
+  const [form, setForm] = useState<ContactFormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof ContactFormState) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      const value = e.target.value;
+      setForm((f) => ({ ...f, [k]: value }));
+      if (errors[k]) {
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next[k];
+          return next;
+        });
+      }
+      if (submitError) setSubmitError(null);
+    };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     const errs: Record<string, string> = {};
-    if (form.name.trim().length < 2) errs.name = "Please enter your full name.";
-    if (!/^[6-9]\d{9}$/.test(form.phone.replace(/\s/g, ""))) errs.phone = "Enter a valid 10-digit mobile number.";
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "Enter a valid email or leave it blank.";
-    if (form.message.trim().length < 10) errs.message = "Please write at least a few words (10+ characters).";
+    const trimmedName = form.name.trim();
+    const trimmedMessage = form.message.trim();
+
+    if (trimmedName.length < 2) {
+      errs.name = "Please enter your full name (at least 2 characters).";
+    } else if (trimmedName.length > 120) {
+      errs.name = "Full name must be 120 characters or fewer.";
+    }
+
+    if (!isValidPhoneNumber(form.phone)) {
+      errs.phone = "Enter a valid 10-digit Indian or international number.";
+    }
+
+    if (!isValidEmail(form.email)) {
+      errs.email = "Enter a valid email or leave it blank.";
+    }
+
+    if (!CONTACT_SUBJECTS.includes(form.subject)) {
+      errs.subject = "Please choose a valid subject.";
+    }
+
+    if (trimmedMessage.length < 5) {
+      errs.message = "Please write at least a few words (5+ characters).";
+    } else if (trimmedMessage.length > 2000) {
+      errs.message = "Message must be 2000 characters or fewer.";
+    }
+
     setErrors(errs);
-    if (Object.keys(errs).length === 0) setSent(true);
+    setSubmitError(null);
+    if (Object.keys(errs).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await submitContactForm({
+        website: form.website,
+        full_name: trimmedName,
+        mobile_number: form.phone,
+        email: form.email,
+        subject: form.subject,
+        your_message: trimmedMessage,
+      });
+      setSent(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Unable to send your message right now. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputCls = (bad?: string) =>
-    `w-full border-2 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 ${
+    `w-full border-2 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70 ${
       isA ? "rounded-lg" : "rounded-2xl"
     } ${
       bad
@@ -161,14 +245,20 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                       Thank you, {form.name.split(" ")[0] || "friend"}!
                     </h3>
                     <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
-                      Your message about <strong>“{form.subject}”</strong> has been noted. Our team will call you on{" "}
-                      <strong>{form.phone}</strong> within 1–2 working days.
+                      Your message about <strong>“{form.subject}”</strong> has been received. Our team will reach out on{" "}
+                      <strong>{form.phone.trim()}</strong> within 1–2 working days.
                     </p>
                     <div className={`mt-5 w-full max-w-sm border p-4 text-left text-[13px] text-slate-600 ${isA ? "rounded-lg border-[#E9D9AE] bg-[#FFF9EF]" : "rounded-2xl border-[#065F46]/10 bg-[#F7FCF9]"}`}>
                       “{form.message.slice(0, 160)}{form.message.length > 160 ? "…" : ""}”
                     </div>
                     <button
-                      onClick={() => { setSent(false); setForm({ name: "", phone: "", email: "", subject: SUBJECTS[0], message: "" }); }}
+                      type="button"
+                      onClick={() => {
+                        setSent(false);
+                        setErrors({});
+                        setSubmitError(null);
+                        setForm(INITIAL_FORM);
+                      }}
                       className={`mt-6 px-7 py-3 text-sm font-black ${t.btnGhost} border-2 ${isA ? "rounded-md" : "rounded-full"}`}
                     >
                       SEND ANOTHER MESSAGE
@@ -184,44 +274,137 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                     className="space-y-4 px-6 py-6 sm:px-8"
                     noValidate
                   >
+                    {/* Honeypot field: must remain hidden (display:none) and empty */}
+                    <div style={{ display: "none" }} aria-hidden="true">
+                      <label htmlFor="contact-website">Website</label>
+                      <input
+                        id="contact-website"
+                        name="website"
+                        type="text"
+                        value={form.website}
+                        onChange={set("website")}
+                        tabIndex={-1}
+                        autoComplete="off"
+                      />
+                    </div>
+
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">FULL NAME *</label>
-                        <input value={form.name} onChange={set("name")} placeholder="e.g. Priya Sharma" className={inputCls(errors.name)} />
+                        <label htmlFor="contact-full-name" className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">FULL NAME *</label>
+                        <input
+                          id="contact-full-name"
+                          name="full_name"
+                          type="text"
+                          autoComplete="name"
+                          maxLength={120}
+                          disabled={submitting}
+                          value={form.name}
+                          onChange={set("name")}
+                          placeholder="e.g. Priya Sharma"
+                          aria-invalid={Boolean(errors.name)}
+                          className={inputCls(errors.name)}
+                        />
                         {errors.name && <p className="mt-1 text-xs font-semibold text-red-500">{errors.name}</p>}
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">MOBILE NUMBER *</label>
-                        <input value={form.phone} onChange={set("phone")} placeholder="10-digit mobile" inputMode="numeric" className={inputCls(errors.phone)} />
+                        <label htmlFor="contact-mobile-number" className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">MOBILE NUMBER *</label>
+                        <input
+                          id="contact-mobile-number"
+                          name="mobile_number"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          disabled={submitting}
+                          value={form.phone}
+                          onChange={set("phone")}
+                          placeholder="10-digit mobile or +country code"
+                          aria-invalid={Boolean(errors.phone)}
+                          className={inputCls(errors.phone)}
+                        />
                         {errors.phone && <p className="mt-1 text-xs font-semibold text-red-500">{errors.phone}</p>}
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">EMAIL (OPTIONAL)</label>
-                        <input value={form.email} onChange={set("email")} placeholder="you@example.com" className={inputCls(errors.email)} />
+                        <label htmlFor="contact-email" className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">EMAIL (OPTIONAL)</label>
+                        <input
+                          id="contact-email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          disabled={submitting}
+                          value={form.email}
+                          onChange={set("email")}
+                          placeholder="you@example.com"
+                          aria-invalid={Boolean(errors.email)}
+                          className={inputCls(errors.email)}
+                        />
                         {errors.email && <p className="mt-1 text-xs font-semibold text-red-500">{errors.email}</p>}
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">SUBJECT *</label>
-                        <select value={form.subject} onChange={set("subject")} className={inputCls()}>
-                          {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                        <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">SUBJECT *</label>
+                        <select
+                          id="contact-subject"
+                          name="subject"
+                          disabled={submitting}
+                          value={form.subject}
+                          onChange={set("subject")}
+                          aria-invalid={Boolean(errors.subject)}
+                          className={inputCls(errors.subject)}
+                        >
+                          {CONTACT_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
+                        {errors.subject && <p className="mt-1 text-xs font-semibold text-red-500">{errors.subject}</p>}
                       </div>
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">YOUR MESSAGE *</label>
-                      <textarea value={form.message} onChange={set("message")} rows={5} placeholder="Tell us your village / need / idea in a few lines…" className={`${inputCls(errors.message)} resize-none`} />
+                      <label htmlFor="contact-message" className="mb-1.5 block text-xs font-black tracking-wide text-slate-700">YOUR MESSAGE *</label>
+                      <textarea
+                        id="contact-message"
+                        name="your_message"
+                        rows={5}
+                        maxLength={2000}
+                        disabled={submitting}
+                        value={form.message}
+                        onChange={set("message")}
+                        placeholder="Tell us your village / need / idea in a few lines…"
+                        aria-invalid={Boolean(errors.message)}
+                        className={`${inputCls(errors.message)} resize-none`}
+                      />
                       <div className="mt-1 flex items-center justify-between">
                         {errors.message ? <p className="text-xs font-semibold text-red-500">{errors.message}</p> : <span />}
-                        <p className="text-[11px] font-bold text-slate-400">{form.message.length}/500</p>
+                        <p className="text-[11px] font-bold text-slate-400">{form.message.length}/2000</p>
                       </div>
                     </div>
+
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className={`flex items-start gap-2.5 border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700 ${
+                          isA ? "rounded-lg" : "rounded-2xl"
+                        }`}
+                      >
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
+
                     <button
                       type="submit"
-                      className={`group flex w-full items-center justify-center gap-2 px-6 py-4 text-sm font-black tracking-wide shadow-xl transition hover:-translate-y-0.5 ${t.btnPrimary} ${isA ? "rounded-lg" : "rounded-2xl"}`}
+                      disabled={submitting}
+                      className={`group flex w-full items-center justify-center gap-2 px-6 py-4 text-sm font-black tracking-wide shadow-xl transition ${
+                        submitting ? "cursor-not-allowed opacity-75" : "hover:-translate-y-0.5"
+                      } ${t.btnPrimary} ${isA ? "rounded-lg" : "rounded-2xl"}`}
                     >
-                      SEND MESSAGE <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
+                      {submitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" /> SENDING MESSAGE…
+                        </>
+                      ) : (
+                        <>
+                          SEND MESSAGE <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
+                        </>
+                      )}
                     </button>
                     <p className="text-center text-[11px] leading-relaxed text-slate-400">
                       By sending, you agree to be contacted by the Foundation team. No spam, no sharing — only seva.
