@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Reveal, SectionHeading, PageHero } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
-import { IMAGES } from "../data/content";
+import { useSiteMedia } from "../context/SiteMediaContext";
 import {
   CONTACT_SUBJECTS,
   isValidEmail,
@@ -55,6 +55,7 @@ const INITIAL_FORM: ContactFormState = {
 export default function ContactPage({ variant }: { variant: Variant }) {
   const t = THEMES[variant];
   const isA = variant === "A";
+  const { slots } = useSiteMedia();
   const [form, setForm] = useState<ContactFormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -153,7 +154,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
         eyebrow="CONTACT US · WE REPLY FAST"
         title={isA ? <>Let's start a <em className="text-[#F6C453]">conversation</em></> : <>Let's start a conversation 💬</>}
         subtitle="One page, one form, one promise — every message is read by a real human and answered within 1–2 working days."
-        image={IMAGES.handsUnity}
+        image={slots.contactHero}
       />
 
       <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
@@ -207,7 +208,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
             {/* map-like card */}
             <Reveal delay={0.2}>
               <div className={`relative overflow-hidden border ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
-                <img src={IMAGES.mistyMorning} alt="Jaipur region" className="h-44 w-full object-cover" />
+                <img src={slots.contactRegion} alt="Jaipur region" className="h-44 w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-white">
                   <MapPin className={`h-5 w-5 ${isA ? "text-[#F6C453]" : "text-[#FFC93C]"}`} />

@@ -3,17 +3,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Camera, ZoomIn } from "lucide-react";
 import { Reveal, PageHero } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
-import { IMAGES, GALLERY } from "../data/content";
+import { useSiteMedia } from "../context/SiteMediaContext";
 
 const FILTERS = ["All", "Education", "Health", "Environment", "Livelihood", "Community", "Legal Aid"];
 
 export default function GalleryPage({ variant }: { variant: Variant }) {
   const t = THEMES[variant];
   const isA = variant === "A";
+  const { slots, gallery } = useSiteMedia();
   const [filter, setFilter] = useState("All");
   const [lightbox, setLightbox] = useState<number | null>(null);
 
-  const filtered = filter === "All" ? GALLERY : GALLERY.filter((g) => g.tag === filter);
+  const filtered = filter === "All" ? gallery : gallery.filter((g) => g.tag === filter);
 
   const step = (dir: 1 | -1) => {
     if (lightbox === null) return;
@@ -27,7 +28,7 @@ export default function GalleryPage({ variant }: { variant: Variant }) {
         eyebrow="GALLERY · MOMENTS OF SEVA"
         title={isA ? <>Smiles, soil & <em className="text-[#F6C453]">sunshine</em></> : <>Smiles, soil & sunshine 📸</>}
         subtitle="Real camps, real classrooms, real changemakers. Filter by program and click any photo to view it large."
-        image={IMAGES.heroChildren}
+        image={slots.galleryHero}
       />
 
       <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
@@ -36,7 +37,7 @@ export default function GalleryPage({ variant }: { variant: Variant }) {
           <div className="flex flex-wrap items-center justify-center gap-2">
             {FILTERS.map((f) => {
               const active = filter === f;
-              const count = f === "All" ? GALLERY.length : GALLERY.filter((g) => g.tag === f).length;
+              const count = f === "All" ? gallery.length : gallery.filter((g) => g.tag === f).length;
               return (
                 <button
                   key={f}

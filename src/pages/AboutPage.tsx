@@ -6,7 +6,8 @@ import {
 import Logo from "../components/Logo";
 import { Reveal, SectionHeading, PageHero, CountUp } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
-import { IMAGES, TIMELINE, STATS } from "../data/content";
+import { TIMELINE, STATS } from "../data/content";
+import { useSiteMedia } from "../context/SiteMediaContext";
 import type { PageKey } from "../components/Navbar";
 
 const VALUES = [
@@ -27,6 +28,7 @@ const PILLARS = [
 export default function AboutPage({ variant, onNavigate }: { variant: Variant; onNavigate: (p: PageKey) => void }) {
   const t = THEMES[variant];
   const isA = variant === "A";
+  const { slots } = useSiteMedia();
 
   return (
     <div className={`${t.pageBg} transition-colors duration-500`}>
@@ -35,7 +37,7 @@ export default function AboutPage({ variant, onNavigate }: { variant: Variant; o
         eyebrow="ABOUT US · OUR STORY"
         title={isA ? <>The story behind <em className="text-[#F6C453]">the smile</em></> : <>The story behind every smile 😊</>}
         subtitle="Veena Paliwal Foundation began with 18 children under a peepal tree. Today it is a family of volunteers, teachers, doctors and village leaders serving 240+ villages."
-        image={IMAGES.mistyMorning}
+        image={slots.aboutHero}
       />
 
       {/* founder / origin */}
@@ -47,8 +49,8 @@ export default function AboutPage({ variant, onNavigate }: { variant: Variant; o
                 <Logo size={150} />
               </div>
               <div className={`mt-4 grid grid-cols-2 gap-3`}>
-                <img src={IMAGES.ruralSchool} alt="Village school" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
-                <img src={IMAGES.handsStack} alt="Unity" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
+                <img src={slots.aboutLeft} alt="Village school" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
+                <img src={slots.aboutRight} alt="Unity" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
               </div>
               <div className={`absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-5 py-2 text-[11px] font-black tracking-[0.25em] text-white shadow-lg ${isA ? "rounded-full bg-[#0A1F44]" : "rounded-full bg-[#FF7A29]"}`}>
                 {isA ? "✦ OUR EMBLEM ✦" : "💛 OUR EMBLEM 💛"}

@@ -7,7 +7,8 @@ import {
 import Logo from "../components/Logo";
 import { Reveal, SectionHeading, CountUp, Marquee } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
-import { IMAGES, PROGRAMS, STATS, TESTIMONIALS, INTRO_SLIDES } from "../data/content";
+import { STATS } from "../data/content";
+import { useSiteMedia } from "../context/SiteMediaContext";
 import type { PageKey } from "../components/Navbar";
 
 interface Props {
@@ -20,13 +21,14 @@ const PILLAR_ICONS = [HeartPulse, Sprout, BookOpen, Scale, Coins];
 export default function HomePage({ variant, onNavigate }: Props) {
   const t = THEMES[variant];
   const isA = variant === "A";
+  const { slots, slides, programs, testimonials } = useSiteMedia();
 
   /* ---------- auto-slide hero carousel ---------- */
   const [heroSlide, setHeroSlide] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => setHeroSlide((s) => (s + 1) % INTRO_SLIDES.length), 5000);
+    const id = window.setInterval(() => setHeroSlide((s) => (s + 1) % slides.length), 5000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [slides.length]);
 
   /* ---------- auto-scroll Home -> About teaser ---------- */
   const [autoCount, setAutoCount] = useState(7);
@@ -56,9 +58,9 @@ export default function HomePage({ variant, onNavigate }: Props) {
   /* ---------- testimonial carousel ---------- */
   const [quote, setQuote] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => setQuote((q) => (q + 1) % TESTIMONIALS.length), 6000);
+    const id = window.setInterval(() => setQuote((q) => (q + 1) % testimonials.length), 6000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [testimonials.length]);
 
   return (
     <div className={`${t.pageBg} transition-colors duration-500`}>
@@ -164,8 +166,8 @@ export default function HomePage({ variant, onNavigate }: Props) {
                   <AnimatePresence mode="sync">
                     <motion.img
                       key={heroSlide}
-                      src={INTRO_SLIDES[heroSlide].image}
-                      alt={INTRO_SLIDES[heroSlide].title}
+                      src={slides[heroSlide].image}
+                      alt={slides[heroSlide].title}
                       initial={{ opacity: 0, scale: 1.08 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}
@@ -183,13 +185,13 @@ export default function HomePage({ variant, onNavigate }: Props) {
                         exit={{ opacity: 0, y: -10 }}
                       >
                         <span className="rounded-full bg-[#EAA200] px-3 py-1 text-[10px] font-black tracking-[0.2em] text-[#0A1F44]">
-                          {INTRO_SLIDES[heroSlide].accent.toUpperCase()}
+                          {slides[heroSlide].accent.toUpperCase()}
                         </span>
-                        <p className="font-display-serif mt-2 text-xl font-bold leading-snug">{INTRO_SLIDES[heroSlide].title}</p>
+                        <p className="font-display-serif mt-2 text-xl font-bold leading-snug">{slides[heroSlide].title}</p>
                       </motion.div>
                     </AnimatePresence>
                     <div className="mt-3 flex items-center gap-1.5">
-                      {INTRO_SLIDES.map((_, i) => (
+                      {slides.map((_, i) => (
                         <button
                           key={i}
                           onClick={() => setHeroSlide(i)}
@@ -217,7 +219,7 @@ export default function HomePage({ variant, onNavigate }: Props) {
             </svg>
             <div className="bg-[#0A1F44] pb-8 pt-2 text-white">
               <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-6 px-6 sm:grid-cols-3 lg:grid-cols-5">
-                {PROGRAMS.map((p, i) => {
+                {programs.map((p, i) => {
                   const Icon = PILLAR_ICONS[i];
                   return (
                     <button
@@ -298,7 +300,7 @@ export default function HomePage({ variant, onNavigate }: Props) {
               {/* avatar + rating row */}
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <div className="flex -space-x-3">
-                  {[IMAGES.womenTraditional, IMAGES.heroChildren, IMAGES.doctor, IMAGES.tailoring].map((src, i) => (
+                  {[testimonials[0].image, slides[1].image, testimonials[2].image, programs[4].image].map((src, i) => (
                     <img key={i} src={src} alt="" className="h-10 w-10 rounded-full border-[3px] border-white object-cover shadow" />
                   ))}
                 </div>
@@ -322,7 +324,7 @@ export default function HomePage({ variant, onNavigate }: Props) {
                   <AnimatePresence mode="sync">
                     <motion.img
                       key={heroSlide}
-                      src={INTRO_SLIDES[heroSlide].image}
+                      src={slides[heroSlide].image}
                       alt=""
                       initial={{ opacity: 0, scale: 1.08 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -335,20 +337,20 @@ export default function HomePage({ variant, onNavigate }: Props) {
                   <div className="absolute inset-x-4 bottom-4 rounded-3xl bg-white/90 p-4 backdrop-blur-md">
                     <AnimatePresence mode="wait">
                       <motion.div key={`b-${heroSlide}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-                        <p className="text-[10px] font-black tracking-[0.25em] text-[#FF7A29]">{INTRO_SLIDES[heroSlide].eyebrow.toUpperCase()}</p>
-                        <p className="mt-1 text-[15px] font-extrabold leading-snug text-[#06382A]">{INTRO_SLIDES[heroSlide].title}</p>
+                        <p className="text-[10px] font-black tracking-[0.25em] text-[#FF7A29]">{slides[heroSlide].eyebrow.toUpperCase()}</p>
+                        <p className="mt-1 text-[15px] font-extrabold leading-snug text-[#06382A]">{slides[heroSlide].title}</p>
                       </motion.div>
                     </AnimatePresence>
                     <div className="mt-3 flex items-center justify-between">
                       <div className="flex gap-1.5">
-                        {INTRO_SLIDES.map((_, i) => (
+                        {slides.map((_, i) => (
                           <button key={i} onClick={() => setHeroSlide(i)} aria-label={`Slide ${i + 1}`}
                             className={`h-2 rounded-full transition-all ${i === heroSlide ? "w-8 bg-[#FF7A29]" : "w-2 bg-[#06382A]/20"}`} />
                         ))}
                       </div>
                       <div className="flex gap-1.5">
-                        <button onClick={() => setHeroSlide((heroSlide + INTRO_SLIDES.length - 1) % INTRO_SLIDES.length)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#06382A] text-white" aria-label="Previous"><ArrowLeft className="h-4 w-4" /></button>
-                        <button onClick={() => setHeroSlide((heroSlide + 1) % INTRO_SLIDES.length)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF7A29] text-white" aria-label="Next"><ArrowRight className="h-4 w-4" /></button>
+                        <button onClick={() => setHeroSlide((heroSlide + slides.length - 1) % slides.length)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#06382A] text-white" aria-label="Previous"><ArrowLeft className="h-4 w-4" /></button>
+                        <button onClick={() => setHeroSlide((heroSlide + 1) % slides.length)} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF7A29] text-white" aria-label="Next"><ArrowRight className="h-4 w-4" /></button>
                       </div>
                     </div>
                   </div>
@@ -367,7 +369,7 @@ export default function HomePage({ variant, onNavigate }: Props) {
 
           {/* B pillars as playful pills */}
           <div className="relative mx-auto -mt-2 flex max-w-6xl flex-wrap items-center justify-center gap-2.5 px-4 pb-8 pt-6">
-            {PROGRAMS.map((p, i) => {
+            {programs.map((p, i) => {
               const Icon = PILLAR_ICONS[i];
               return (
                 <button
@@ -424,10 +426,10 @@ export default function HomePage({ variant, onNavigate }: Props) {
             {isA ? (
               <div className="relative">
                 <div className="overflow-hidden rounded-2xl border border-[#E9D9AE] shadow-2xl">
-                  <img src={IMAGES.childrenWalk} alt="Children walking to school" className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105" />
+                  <img src={slots.homeAboutMain} alt="Children walking to school" className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105" />
                 </div>
                 <div className="absolute -bottom-8 -right-3 w-52 overflow-hidden rounded-2xl border-4 border-white shadow-2xl sm:-right-6 sm:w-64">
-                  <img src={IMAGES.womenCelebration} alt="Community" className="aspect-square w-full object-cover" />
+                  <img src={slots.homeAboutSecondary} alt="Community" className="aspect-square w-full object-cover" />
                 </div>
                 <div className="absolute -left-3 -top-6 rounded-2xl bg-[#0A1F44] px-5 py-4 text-white shadow-xl sm:-left-6">
                   <p className="font-display-serif text-3xl font-bold text-[#F6C453]">2016</p>
@@ -436,8 +438,8 @@ export default function HomePage({ variant, onNavigate }: Props) {
               </div>
             ) : (
               <div className="relative grid grid-cols-2 gap-4">
-                <img src={IMAGES.childrenWalk} alt="" className="mt-8 aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
-                <img src={IMAGES.womenCelebration} alt="" className="aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
+                <img src={slots.homeAboutMain} alt="" className="mt-8 aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
+                <img src={slots.homeAboutSecondary} alt="" className="aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
                 <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-[1.75rem] bg-white px-7 py-5 text-center shadow-2xl">
                   <Sparkles className="h-5 w-5 text-[#FF7A29]" />
                   <p className="mt-1 text-2xl font-black text-[#06382A]">10+ yrs</p>
@@ -514,7 +516,7 @@ export default function HomePage({ variant, onNavigate }: Props) {
             subtitle="Each pillar is a separate, focused mission. Open Our Work to explore every program in detail."
           />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {PROGRAMS.map((p, i) => {
+            {programs.map((p, i) => {
               const Icon = PILLAR_ICONS[i];
               return (
                 <Reveal key={p.id} delay={(i % 3) * 0.08}>
@@ -575,20 +577,20 @@ export default function HomePage({ variant, onNavigate }: Props) {
                 <AnimatePresence mode="wait">
                   <motion.div key={quote} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.45 }}>
                     <p className={`mx-auto max-w-3xl text-lg italic leading-relaxed sm:text-xl ${t.primaryText} ${isA ? "font-cormorant font-semibold" : "font-medium"}`}>
-                      “{TESTIMONIALS[quote].quote}”
+                      “{testimonials[quote].quote}”
                     </p>
                     <div className="mt-6 flex items-center justify-center gap-3">
-                      <img src={TESTIMONIALS[quote].image} alt="" className={`h-12 w-12 object-cover ${isA ? "rounded-full" : "rounded-2xl"} ring-2 ${isA ? "ring-[#EAA200]" : "ring-[#FF7A29]"}`} />
+                      <img src={testimonials[quote].image} alt="" className={`h-12 w-12 object-cover ${isA ? "rounded-full" : "rounded-2xl"} ring-2 ${isA ? "ring-[#EAA200]" : "ring-[#FF7A29]"}`} />
                       <div className="text-left">
-                        <p className="text-sm font-black text-slate-900">{TESTIMONIALS[quote].name}</p>
-                        <p className="text-xs text-slate-500">{TESTIMONIALS[quote].role}</p>
+                        <p className="text-sm font-black text-slate-900">{testimonials[quote].name}</p>
+                        <p className="text-xs text-slate-500">{testimonials[quote].role}</p>
                       </div>
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
               <div className="mt-6 flex items-center justify-center gap-2">
-                {TESTIMONIALS.map((_, i) => (
+                {testimonials.map((_, i) => (
                   <button key={i} onClick={() => setQuote(i)} aria-label={`Testimonial ${i + 1}`}
                     className={`h-2.5 rounded-full transition-all ${i === quote ? `w-9 ${isA ? "bg-[#EAA200]" : "bg-[#FF7A29]"}` : "w-2.5 bg-slate-300"}`} />
                 ))}

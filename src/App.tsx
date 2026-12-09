@@ -10,6 +10,7 @@ import ProgramsPage from "./pages/ProgramsPage";
 import GalleryPage from "./pages/GalleryPage";
 import ContactPage from "./pages/ContactPage";
 import type { Variant } from "./themes";
+import { SiteMediaProvider } from "./context/SiteMediaContext";
 
 export default function App() {
   const [entered, setEntered] = useState(false);
@@ -41,7 +42,8 @@ export default function App() {
   }, [entered]);
 
   return (
-    <div className="min-h-screen">
+    <SiteMediaProvider>
+      <div className="min-h-screen">
       {/* Intro overlay: logo -> name -> tagline -> slideshow -> auto home */}
       <AnimatePresence>
         {!entered && (
@@ -72,6 +74,7 @@ export default function App() {
         <Footer variant={variant} onNavigate={navigate} />
         <VariantSwitcher variant={variant} onChange={setVariant} />
       </div>
-    </div>
+      </div>
+    </SiteMediaProvider>
   );
 }

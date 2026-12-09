@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, Play, Pause, SkipForward, VolumeX } from "lucide-react";
 import Logo from "./Logo";
-import { INTRO_SLIDES } from "../data/content";
+import { useSiteMedia } from "../context/SiteMediaContext";
 import type { Variant } from "../themes";
 
 interface Props {
@@ -15,6 +15,7 @@ const BRAND_STAGES = ["logo", "name", "tagline"] as const;
 type BrandStage = (typeof BRAND_STAGES)[number];
 
 export default function IntroSequence({ onEnter, variant, onVariantChange }: Props) {
+  const { slides } = useSiteMedia();
   const [phase, setPhase] = useState<"brand" | "slideshow">("brand");
   const [brandStage, setBrandStage] = useState<BrandStage>("logo");
   const [slide, setSlide] = useState(0);
@@ -46,7 +47,7 @@ export default function IntroSequence({ onEnter, variant, onVariantChange }: Pro
       setProgress(Math.min(100, (elapsed / DURATION) * 100));
       if (elapsed >= DURATION) {
         if (timerRef.current) window.clearInterval(timerRef.current);
-        if (slide < INTRO_SLIDES.length - 1) {
+        if (slide < slides.length - 1) {
           setSlide((s) => s + 1);
         } else {
           onEnter();
@@ -56,14 +57,14 @@ export default function IntroSequence({ onEnter, variant, onVariantChange }: Pro
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [phase, slide, paused, onEnter]);
+  }, [phase, slide, paused, onEnter, slides.length]);
 
   const goSlide = useCallback((i: number) => {
     setSlide(i);
     setProgress(0);
   }, []);
 
-  const current = INTRO_SLIDES[slide];
+  const current = slides[slide] || slides[0];
 
   return (
     <motion.div
@@ -332,7 +333,7 @@ export default function IntroSequence({ onEnter, variant, onVariantChange }: Pro
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
-                    {INTRO_SLIDES.map((s, i) => (
+                    {slides.map((s, i) => (
                       <button
                         key={i}
                         onClick={() => goSlide(i)}
@@ -347,7 +348,7 @@ export default function IntroSequence({ onEnter, variant, onVariantChange }: Pro
                     ))}
                   </div>
                   <p className="hidden text-xs font-bold tracking-[0.3em] text-white/60 sm:block">
-                    {String(slide + 1).padStart(2, "0")} / {String(INTRO_SLIDES.length).padStart(2, "0")} · AUTO-ENTERING HOME
+                    {String(slide + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")} · AUTO-ENTERING HOME
                   </p>
                 </div>
               </div>

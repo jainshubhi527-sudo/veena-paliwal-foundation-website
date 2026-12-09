@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Reveal, SectionHeading, PageHero, CountUp } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
-import { IMAGES, PROGRAMS } from "../data/content";
+import { useSiteMedia } from "../context/SiteMediaContext";
 import type { PageKey } from "../components/Navbar";
 
 const ICONS = [HeartPulse, Sprout, BookOpen, Scale, Coins];
@@ -14,10 +14,11 @@ const ICONS = [HeartPulse, Sprout, BookOpen, Scale, Coins];
 export default function ProgramsPage({ variant, onNavigate }: { variant: Variant; onNavigate: (p: PageKey) => void }) {
   const t = THEMES[variant];
   const isA = variant === "A";
+  const { slots, programs } = useSiteMedia();
   const [active, setActive] = useState(0);
-  const [expanded, setExpanded] = useState<string | null>(PROGRAMS[0].id);
+  const [expanded, setExpanded] = useState<string | null>(programs[0].id);
 
-  const current = PROGRAMS[active];
+  const current = programs[active] || programs[0];
 
   return (
     <div className={`${t.pageBg} transition-colors duration-500`}>
@@ -26,14 +27,14 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
         eyebrow="OUR WORK · FIVE PILLARS"
         title={isA ? <>Five missions, <em className="text-[#F6C453]">one family</em></> : <>Five missions, one big family 🏠</>}
         subtitle="Health, Environment, Education, Legal Aid and Livelihoods — each pillar runs as its own dedicated program with teams, camps and measurable outcomes."
-        image={IMAGES.plantGroup}
+        image={slots.programsHero}
       />
 
       {/* tab selector */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <div className={`no-scrollbar -mt-2 flex gap-2.5 overflow-x-auto pb-2 ${isA ? "" : "justify-start lg:justify-center"}`}>
-            {PROGRAMS.map((p, i) => {
+            {programs.map((p, i) => {
               const Icon = ICONS[i];
               const isActive = i === active;
               return (
@@ -148,7 +149,7 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
             title={isA ? <>All programs <em className="text-[#C77F00]">at a glance</em></> : <>All programs at a glance 📋</>}
           />
           <div className="mt-8 space-y-3.5">
-            {PROGRAMS.map((p, i) => {
+            {programs.map((p, i) => {
               const Icon = ICONS[i];
               const open = expanded === p.id;
               return (
