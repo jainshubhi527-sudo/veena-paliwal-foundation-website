@@ -208,7 +208,11 @@ export default function ContactPage({ variant }: { variant: Variant }) {
             {/* map-like card */}
             <Reveal delay={0.2}>
               <div className={`relative overflow-hidden border ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
-                <img src={slots.contactRegion} alt="Jaipur region" className="h-44 w-full object-cover" />
+                {slots.contactRegion ? (
+                  <img src={slots.contactRegion} alt="Jaipur region" className="h-44 w-full object-cover" />
+                ) : (
+                  <div className={`h-32 w-full bg-gradient-to-r ${t.gradientCta}`} />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-white">
                   <MapPin className={`h-5 w-5 ${isA ? "text-[#F6C453]" : "text-[#FFC93C]"}`} />

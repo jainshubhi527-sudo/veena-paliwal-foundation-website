@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   HeartPulse, Sprout, BookOpen, Scale, Coins, ArrowRight, ArrowLeft,
-  ChevronRight, ChevronDown, Quote, MapPin, Sparkles, X, Sun, Users, Award,
+  ChevronRight, ChevronDown, Quote, MapPin, Sparkles, X, Sun, Users, Award, Play,
 } from "lucide-react";
 import Logo from "../components/Logo";
 import { Reveal, SectionHeading, CountUp, Marquee } from "../components/ui";
@@ -21,7 +21,7 @@ const PILLAR_ICONS = [HeartPulse, Sprout, BookOpen, Scale, Coins];
 export default function HomePage({ variant, onNavigate }: Props) {
   const t = THEMES[variant];
   const isA = variant === "A";
-  const { slots, slides, programs, testimonials } = useSiteMedia();
+  const { slots, slides, programs, testimonials, videos } = useSiteMedia();
 
   /* ---------- auto-slide hero carousel ---------- */
   const [heroSlide, setHeroSlide] = useState(0);
@@ -164,16 +164,46 @@ export default function HomePage({ variant, onNavigate }: Props) {
               <div className="relative overflow-hidden rounded-[1.75rem] border-4 border-white shadow-2xl">
                 <div className="relative aspect-[4/3.4]">
                   <AnimatePresence mode="sync">
-                    <motion.img
-                      key={heroSlide}
-                      src={slides[heroSlide].image}
-                      alt={slides[heroSlide].title}
-                      initial={{ opacity: 0, scale: 1.08 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.9 }}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
+                    {slides[heroSlide].image ? (
+                      slides[heroSlide].mediaType === "video" ? (
+                        <motion.video
+                          key={heroSlide}
+                          src={slides[heroSlide].image}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.9 }}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : (
+                        <motion.img
+                          key={heroSlide}
+                          src={slides[heroSlide].image}
+                          alt={slides[heroSlide].title}
+                          initial={{ opacity: 0, scale: 1.08 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.9 }}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      )
+                    ) : (
+                      <motion.div
+                        key={`bg-a-${heroSlide}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#0A1F44] via-[#14306B] to-[#0A1F44]"
+                      >
+                        <div className="opacity-20">
+                          <Logo size={140} variant="mark" />
+                        </div>
+                      </motion.div>
+                    )}
                   </AnimatePresence>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44]/85 via-transparent to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-5 text-white">
@@ -299,11 +329,15 @@ export default function HomePage({ variant, onNavigate }: Props) {
               </motion.div>
               {/* avatar + rating row */}
               <div className="mt-7 flex flex-wrap items-center gap-4">
-                <div className="flex -space-x-3">
-                  {[testimonials[0].image, slides[1].image, testimonials[2].image, programs[4].image].map((src, i) => (
-                    <img key={i} src={src} alt="" className="h-10 w-10 rounded-full border-[3px] border-white object-cover shadow" />
-                  ))}
-                </div>
+                {[testimonials[0].image, slides[1].image, testimonials[2].image, programs[4].image].filter(Boolean).length > 0 && (
+                  <div className="flex -space-x-3">
+                    {[testimonials[0].image, slides[1].image, testimonials[2].image, programs[4].image]
+                      .filter(Boolean)
+                      .map((src, i) => (
+                        <img key={i} src={src} alt="" className="h-10 w-10 rounded-full border-[3px] border-white object-cover shadow" />
+                      ))}
+                  </div>
+                )}
                 <div className="text-xs font-bold text-[#4D6B5E]">
                   <p className="text-[#06382A]">Trusted by 240+ villages</p>
                   <p className="mt-0.5 tracking-wide text-[#FF7A29]">★★★★★ · Community loved</p>
@@ -322,16 +356,46 @@ export default function HomePage({ variant, onNavigate }: Props) {
               <div className="relative overflow-hidden rounded-[2.2rem] shadow-2xl">
                 <div className="relative aspect-[4/4.1]">
                   <AnimatePresence mode="sync">
-                    <motion.img
-                      key={heroSlide}
-                      src={slides[heroSlide].image}
-                      alt=""
-                      initial={{ opacity: 0, scale: 1.08 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.8 }}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
+                    {slides[heroSlide].image ? (
+                      slides[heroSlide].mediaType === "video" ? (
+                        <motion.video
+                          key={heroSlide}
+                          src={slides[heroSlide].image}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.8 }}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : (
+                        <motion.img
+                          key={heroSlide}
+                          src={slides[heroSlide].image}
+                          alt=""
+                          initial={{ opacity: 0, scale: 1.08 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.8 }}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      )
+                    ) : (
+                      <motion.div
+                        key={`bg-b-${heroSlide}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#06382A] via-[#0A7A5B] to-[#065F46]"
+                      >
+                        <div className="rounded-3xl bg-white/10 p-5 backdrop-blur">
+                          <Logo size={110} variant="mark" />
+                        </div>
+                      </motion.div>
+                    )}
                   </AnimatePresence>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#06382A]/70 via-transparent to-transparent" />
                   <div className="absolute inset-x-4 bottom-4 rounded-3xl bg-white/90 p-4 backdrop-blur-md">
@@ -426,11 +490,20 @@ export default function HomePage({ variant, onNavigate }: Props) {
             {isA ? (
               <div className="relative">
                 <div className="overflow-hidden rounded-2xl border border-[#E9D9AE] shadow-2xl">
-                  <img src={slots.homeAboutMain} alt="Children walking to school" className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105" />
+                  {slots.homeAboutMain ? (
+                    <img src={slots.homeAboutMain} alt="Children walking to school" className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105" />
+                  ) : (
+                    <div className="flex aspect-[4/3] w-full flex-col items-center justify-center bg-gradient-to-br from-[#FFF9EF] via-[#FEF3D6] to-[#FFF6E3] p-8 text-center">
+                      <Logo size={120} variant="mark" />
+                      <p className="mt-3 text-xs font-black tracking-[0.28em] text-[#0A1F44]/70">VEENA PALIWAL FOUNDATION</p>
+                    </div>
+                  )}
                 </div>
-                <div className="absolute -bottom-8 -right-3 w-52 overflow-hidden rounded-2xl border-4 border-white shadow-2xl sm:-right-6 sm:w-64">
-                  <img src={slots.homeAboutSecondary} alt="Community" className="aspect-square w-full object-cover" />
-                </div>
+                {slots.homeAboutSecondary && (
+                  <div className="absolute -bottom-8 -right-3 w-52 overflow-hidden rounded-2xl border-4 border-white shadow-2xl sm:-right-6 sm:w-64">
+                    <img src={slots.homeAboutSecondary} alt="Community" className="aspect-square w-full object-cover" />
+                  </div>
+                )}
                 <div className="absolute -left-3 -top-6 rounded-2xl bg-[#0A1F44] px-5 py-4 text-white shadow-xl sm:-left-6">
                   <p className="font-display-serif text-3xl font-bold text-[#F6C453]">2016</p>
                   <p className="text-[10px] font-bold tracking-[0.25em] text-white/70">SERVING SINCE</p>
@@ -438,8 +511,20 @@ export default function HomePage({ variant, onNavigate }: Props) {
               </div>
             ) : (
               <div className="relative grid grid-cols-2 gap-4">
-                <img src={slots.homeAboutMain} alt="" className="mt-8 aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
-                <img src={slots.homeAboutSecondary} alt="" className="aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
+                {slots.homeAboutMain ? (
+                  <img src={slots.homeAboutMain} alt="" className="mt-8 aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
+                ) : (
+                  <div className="mt-8 flex aspect-[3/4] w-full items-center justify-center rounded-[2rem] bg-gradient-to-br from-[#E4F5EA] to-[#FFF8E8] p-6 shadow-xl">
+                    <Logo size={90} variant="mark" />
+                  </div>
+                )}
+                {slots.homeAboutSecondary ? (
+                  <img src={slots.homeAboutSecondary} alt="" className="aspect-[3/4] w-full rounded-[2rem] object-cover shadow-xl" />
+                ) : (
+                  <div className="flex aspect-[3/4] w-full items-center justify-center rounded-[2rem] bg-gradient-to-br from-[#FFF8E8] to-[#FFF0E3] p-6 shadow-xl">
+                    <Sparkles className="h-10 w-10 text-[#FF7A29]/60" />
+                  </div>
+                )}
                 <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-[1.75rem] bg-white px-7 py-5 text-center shadow-2xl">
                   <Sparkles className="h-5 w-5 text-[#FF7A29]" />
                   <p className="mt-1 text-2xl font-black text-[#06382A]">10+ yrs</p>
@@ -524,7 +609,11 @@ export default function HomePage({ variant, onNavigate }: Props) {
                     className={`group h-full overflow-hidden border bg-white shadow-md transition-all hover:-translate-y-2 hover:shadow-2xl ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-[1.75rem]"}`}
                   >
                     <div className="relative h-48 overflow-hidden">
-                      <img src={p.image} alt={p.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      {p.image ? (
+                        <img src={p.image} alt={p.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      ) : (
+                        <div className="h-full w-full" style={{ background: `linear-gradient(135deg, ${p.colorA}, ${p.colorB})` }} />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                       <span className={`absolute left-4 top-4 flex h-11 w-11 items-center justify-center text-white shadow-lg ${isA ? "rounded-lg" : "rounded-2xl"}`} style={{ background: isA ? "#0A1F44" : p.colorA }}>
                         <Icon className="h-5 w-5" />
@@ -562,6 +651,54 @@ export default function HomePage({ variant, onNavigate }: Props) {
         </div>
       </section>
 
+      {/* ================= UPLOADED VIDEOS ================= */}
+      {videos.length > 0 && (
+        <section className={`py-16 sm:py-20 ${isA ? "bg-[#FFF9EF]" : "bg-[#F2FBF5]"}`}>
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <SectionHeading
+              variant={variant}
+              eyebrow="STORIES IN MOTION · VIDEOS"
+              title={isA ? <>Watch our work <em className="text-[#C77F00]">in action</em></> : <>Watch our work in action 🎬</>}
+              subtitle="Real field moments, camps, classrooms and community voices straight from the ground."
+            />
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {videos.slice(0, 6).map((v) => (
+                <Reveal key={v.src}>
+                  <div className={`overflow-hidden border bg-white shadow-md ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-[1.75rem]"}`}>
+                    <div className="relative bg-black">
+                      <video
+                        src={v.src}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="aspect-video w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 p-4">
+                      <div>
+                        <span className={`inline-block px-2.5 py-0.5 text-[10px] font-black tracking-[0.2em] ${isA ? "rounded bg-[#0A1F44] text-[#F6C453]" : "rounded-full bg-[#FF7A29] text-white"}`}>
+                          {v.tag.toUpperCase()}
+                        </span>
+                        <p className={`mt-1.5 text-sm font-black ${t.primaryText}`}>{v.title}</p>
+                      </div>
+                      <Play className={`h-4 w-4 shrink-0 ${isA ? "text-[#C77F00]" : "text-[#FF7A29]"}`} />
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            <div className="mt-8 text-center">
+              <button
+                onClick={() => onNavigate("gallery")}
+                className={`inline-flex items-center gap-2 px-7 py-3 text-sm font-black shadow-lg ${t.btnPrimary} ${isA ? "rounded-md" : "rounded-full"}`}
+              >
+                OPEN FULL GALLERY <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ================= TESTIMONIALS ================= */}
       <section className={`py-16 sm:py-20 ${isA ? "bg-white" : "bg-[#FFFDF6]"}`}>
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
@@ -580,7 +717,13 @@ export default function HomePage({ variant, onNavigate }: Props) {
                       “{testimonials[quote].quote}”
                     </p>
                     <div className="mt-6 flex items-center justify-center gap-3">
-                      <img src={testimonials[quote].image} alt="" className={`h-12 w-12 object-cover ${isA ? "rounded-full" : "rounded-2xl"} ring-2 ${isA ? "ring-[#EAA200]" : "ring-[#FF7A29]"}`} />
+                      {testimonials[quote].image ? (
+                        <img src={testimonials[quote].image} alt="" className={`h-12 w-12 object-cover ${isA ? "rounded-full" : "rounded-2xl"} ring-2 ${isA ? "ring-[#EAA200]" : "ring-[#FF7A29]"}`} />
+                      ) : (
+                        <span className={`flex h-12 w-12 items-center justify-center text-sm font-black text-white ${isA ? "rounded-full bg-[#0A1F44]" : "rounded-2xl bg-[#065F46]"}`}>
+                          {testimonials[quote].name.charAt(0)}
+                        </span>
+                      )}
                       <div className="text-left">
                         <p className="text-sm font-black text-slate-900">{testimonials[quote].name}</p>
                         <p className="text-xs text-slate-500">{testimonials[quote].role}</p>

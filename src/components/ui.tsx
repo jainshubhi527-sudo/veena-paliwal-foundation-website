@@ -155,7 +155,7 @@ export function PageHero({
   if (isA) {
     return (
       <div className="relative overflow-hidden bg-[#0A1F44] text-white">
-        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        {image && <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
         <div className="absolute inset-0 bg-gradient-to-r from-[#060F24] via-[#0A1F44]/85 to-[#0A1F44]/40" />
         <div className="absolute inset-0 dot-grid-light opacity-30" />
         <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
@@ -200,7 +200,7 @@ export function PageHero({
   return (
     <div className="bg-[#FFFDF6] px-3 pt-5 sm:px-5">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#06382A] text-white shadow-xl">
-        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        {image && <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />}
         <div className="absolute inset-0 bg-gradient-to-r from-[#06382A] via-[#06382A]/70 to-transparent" />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#FF7A29]/30 blur-3xl" />
         <div className="absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-[#FFC93C]/20 blur-3xl" />

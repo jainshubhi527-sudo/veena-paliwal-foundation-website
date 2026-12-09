@@ -12,6 +12,21 @@ export interface GalleryItem {
   src: string;
   tag: string;
   title: string;
+  mediaType?: "image" | "video";
+}
+
+export interface VideoItem {
+  src: string;
+  tag: string;
+  title: string;
+}
+
+export interface SlideWithMedia extends Slide {
+  mediaType?: "image" | "video";
+}
+
+export interface ProgramWithMedia extends Program {
+  videos: string[];
 }
 
 export interface TestimonialItem {
@@ -36,9 +51,10 @@ export interface SiteSlots {
 export interface SiteMedia {
   images: typeof IMAGES;
   slots: SiteSlots;
-  slides: Slide[];
-  programs: Program[];
+  slides: SlideWithMedia[];
+  programs: ProgramWithMedia[];
   gallery: GalleryItem[];
+  videos: VideoItem[];
   testimonials: TestimonialItem[];
   uploadedCount: number;
 }
@@ -57,8 +73,11 @@ interface GitHubContentEntry {
 const DEFAULT_REPO = "jainshubhi527-sudo/veena-paliwal-foundation-website";
 const DEFAULT_BRANCH = "main";
 const DEFAULT_IMAGES_DIR = "images";
+const DEFAULT_VIDEOS_DIR = "videos";
 const IMAGE_EXT_RE = /\.(jpg|jpeg|png|webp|gif|avif)$/i;
-const CACHE_KEY = "vpf_github_images_v1";
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv)$/i;
+const MEDIA_EXT_RE = /\.(jpg|jpeg|png|webp|gif|avif|mp4|webm|mov|m4v|ogv)$/i;
+const CACHE_KEY = "vpf_github_media_v2";
 const FRESH_MS = 15_000;
 
 const GALLERY_TAGS: Record<string, string> = {
@@ -82,6 +101,7 @@ export function getGitHubConfig() {
     repo: env?.VITE_GITHUB_REPO?.trim() || DEFAULT_REPO,
     branch: env?.VITE_GITHUB_BRANCH?.trim() || DEFAULT_BRANCH,
     imagesDir: env?.VITE_GITHUB_IMAGES_DIR?.trim() || DEFAULT_IMAGES_DIR,
+    videosDir: env?.VITE_GITHUB_VIDEOS_DIR?.trim() || DEFAULT_VIDEOS_DIR,
   };
 }
 
@@ -122,9 +142,12 @@ function naturalSort(a: string, b: string): number {
 function buildSiteMediaFromImages(images: typeof IMAGES): SiteMedia {
   const reverseKey = new Map<string, keyof typeof IMAGES>();
   for (const key of Object.keys(IMAGES) as (keyof typeof IMAGES)[]) {
-    reverseKey.set(IMAGES[key], key);
+    if (IMAGES[key]) {
+      reverseKey.set(IMAGES[key], key);
+    }
   }
   const mapUrl = (defaultUrl: string) => {
+    if (!defaultUrl) return "";
     const key = reverseKey.get(defaultUrl);
     return key ? images[key] : defaultUrl;
   };
@@ -142,13 +165,15 @@ function buildSiteMediaFromImages(images: typeof IMAGES): SiteMedia {
       contactHero: images.handsUnity,
       contactRegion: images.mistyMorning,
     },
-    slides: INTRO_SLIDES.map((s) => ({ ...s, image: mapUrl(s.image) })),
+    slides: INTRO_SLIDES.map((s) => ({ ...s, image: mapUrl(s.image), mediaType: "image" })),
     programs: PROGRAMS.map((p) => ({
       ...p,
       image: mapUrl(p.image),
-      gallery: p.gallery.map(mapUrl),
+      gallery: p.gallery.map(mapUrl).filter(Boolean),
+      videos: [],
     })),
-    gallery: GALLERY.map((g) => ({ ...g, src: mapUrl(g.src) })),
+    gallery: GALLERY.map((g) => ({ ...g, src: mapUrl(g.src), mediaType: "image" })),
+    videos: [],
     testimonials: TESTIMONIALS.map((t) => ({ ...t, image: mapUrl(t.image) })),
     uploadedCount: 0,
   };
@@ -163,26 +188,29 @@ export function resolveSiteMediaFromPaths(
   repo = DEFAULT_REPO,
   branch = DEFAULT_BRANCH,
   imagesDir = DEFAULT_IMAGES_DIR,
+  videosDir = DEFAULT_VIDEOS_DIR,
 ): SiteMedia {
-  const prefix = `${imagesDir.replace(/^\/+|\/+$/g, "")}/`;
+  const imgPrefix = `${imagesDir.replace(/^\/+|\/+$/g, "")}/`;
+  const vidPrefix = `${videosDir.replace(/^\/+|\/+$/g, "")}/`;
 
-  const imagePaths = paths
-    .filter((p) => p.startsWith(prefix) && IMAGE_EXT_RE.test(p))
+  const mediaPaths = paths
+    .filter((p) => (p.startsWith(imgPrefix) || p.startsWith(vidPrefix)) && MEDIA_EXT_RE.test(p))
     .sort(naturalSort);
 
-  if (imagePaths.length === 0) {
+  if (mediaPaths.length === 0) {
     return getDefaultSiteMedia();
   }
 
-  // First pass: allow exact IMAGES.* keys (e.g. images/heroChildren.jpg)
+  // First pass: allow exact IMAGES.* keys for root images (e.g. images/heroChildren.jpg)
   const images = { ...IMAGES };
   const imageKeyLookup = new Map<string, keyof typeof IMAGES>();
   for (const key of Object.keys(IMAGES) as (keyof typeof IMAGES)[]) {
     imageKeyLookup.set(key.toLowerCase(), key);
   }
 
-  for (const fullPath of imagePaths) {
-    const rel = fullPath.slice(prefix.length);
+  for (const fullPath of mediaPaths) {
+    if (!fullPath.startsWith(imgPrefix) || !IMAGE_EXT_RE.test(fullPath)) continue;
+    const rel = fullPath.slice(imgPrefix.length);
     if (rel.includes("/")) continue;
     const stem = getStem(rel);
     const directKey = imageKeyLookup.get(stem) || imageKeyLookup.get(stem.replace(/[-_]/g, ""));
@@ -193,7 +221,7 @@ export function resolveSiteMediaFromPaths(
 
   const base = buildSiteMediaFromImages(images);
   const slots = { ...base.slots };
-  const slides = base.slides.map((s) => ({ ...s }));
+  const slides: SlideWithMedia[] = base.slides.map((s) => ({ ...s }));
   const testimonials = base.testimonials.map((t) => ({ ...t }));
   const programBuckets: Record<string, string[]> = {
     health: [],
@@ -202,16 +230,25 @@ export function resolveSiteMediaFromPaths(
     legal: [],
     livelihood: [],
   };
-  const heroFolder: string[] = [];
+  const programVideoBuckets: Record<string, string[]> = {
+    health: [],
+    environment: [],
+    education: [],
+    legal: [],
+    livelihood: [],
+  };
+  const heroFolder: { url: string; mediaType: "image" | "video" }[] = [];
   const homeAboutFolder: string[] = [];
   const aboutFolder: string[] = [];
   const testimonialsFolder: string[] = [];
   const contactFolder: string[] = [];
   const uploadedGallery: GalleryItem[] = [];
+  const uploadedVideos: VideoItem[] = [];
 
-  // Second pass: folder-based and friendly slot-name overrides
-  for (const fullPath of imagePaths) {
-    const rel = fullPath.slice(prefix.length);
+  for (const fullPath of mediaPaths) {
+    const isVideo = VIDEO_EXT_RE.test(fullPath);
+    const isFromVideosDir = fullPath.startsWith(vidPrefix);
+    const rel = fullPath.slice(isFromVideosDir ? vidPrefix.length : imgPrefix.length);
     const parts = rel.split("/").filter(Boolean);
     if (parts.length === 0) continue;
 
@@ -219,11 +256,56 @@ export function resolveSiteMediaFromPaths(
     const filename = parts[parts.length - 1];
     const stem = getStem(filename);
 
+    // Handle videos (whether uploaded in videos/ or images/)
+    if (isVideo) {
+      const title = formatTitleFromFilename(filename);
+      let tag = "Community";
+
+      if (parts.length >= 2) {
+        const topFolder = parts[0].toLowerCase();
+        if (topFolder === "hero" || topFolder === "slides") {
+          heroFolder.push({ url, mediaType: "video" });
+        } else if (topFolder === "programs" || topFolder === "program") {
+          const subFolder = parts.length >= 3 ? parts[1].toLowerCase() : "";
+          const matchedProgram = PROGRAM_IDS.find((id) => subFolder === id || stem.startsWith(id));
+          if (matchedProgram) {
+            programVideoBuckets[matchedProgram].push(url);
+            tag = GALLERY_TAGS[matchedProgram] || "Community";
+          }
+        } else if (topFolder === "gallery") {
+          const subTag = parts.length >= 3 ? normalizeGalleryTag(parts[1]) : null;
+          if (subTag) tag = subTag;
+        } else {
+          tag = normalizeGalleryTag(parts[0]) || "Community";
+        }
+      } else {
+        const slideMatch = stem.match(/^(?:hero|slide)[-_]?([1-4])$/);
+        if (slideMatch) {
+          const idx = Number(slideMatch[1]) - 1;
+          slides[idx].image = url;
+          slides[idx].mediaType = "video";
+        } else {
+          for (const id of PROGRAM_IDS) {
+            if (stem === `program-${id}` || stem.startsWith(`program-${id}-`) || stem === id) {
+              programVideoBuckets[id].push(url);
+              tag = GALLERY_TAGS[id] || "Community";
+              break;
+            }
+          }
+        }
+      }
+
+      uploadedVideos.push({ src: url, tag, title });
+      uploadedGallery.push({ src: url, tag, title, mediaType: "video" });
+      continue;
+    }
+
+    // Handle images in subfolders: images/<section>/...
     if (parts.length >= 2) {
       const topFolder = parts[0].toLowerCase();
 
       if (topFolder === "hero" || topFolder === "slides") {
-        heroFolder.push(url);
+        heroFolder.push({ url, mediaType: "image" });
         continue;
       }
       if (topFolder === "home-about" || topFolder === "home_about" || topFolder === "story") {
@@ -272,6 +354,7 @@ export function resolveSiteMediaFromPaths(
           src: url,
           tag: subTag || "Community",
           title: formatTitleFromFilename(filename),
+          mediaType: "image",
         });
         continue;
       }
@@ -281,19 +364,22 @@ export function resolveSiteMediaFromPaths(
         src: url,
         tag: directTag || "Community",
         title: formatTitleFromFilename(filename),
+        mediaType: "image",
       });
       continue;
     }
 
-    // Root-level named files directly in images/<name>.<ext>
+    // Root-level named image files directly in images/<name>.<ext>
     let matched = Boolean(imageKeyLookup.get(stem) || imageKeyLookup.get(stem.replace(/[-_]/g, "")));
 
     const slideMatch = stem.match(/^(?:hero|slide)[-_]?([1-4])$/);
     if (slideMatch) {
       slides[Number(slideMatch[1]) - 1].image = url;
+      slides[Number(slideMatch[1]) - 1].mediaType = "image";
       matched = true;
     } else if (stem === "hero") {
       slides[0].image = url;
+      slides[0].mediaType = "image";
       matched = true;
     } else if (stem === "home-about-1" || stem === "home-about") {
       slots.homeAboutMain = url;
@@ -348,12 +434,14 @@ export function resolveSiteMediaFromPaths(
         src: url,
         tag: "Community",
         title: formatTitleFromFilename(filename),
+        mediaType: "image",
       });
     }
   }
 
-  heroFolder.slice(0, slides.length).forEach((url, i) => {
-    slides[i].image = url;
+  heroFolder.slice(0, slides.length).forEach((item, i) => {
+    slides[i].image = item.url;
+    slides[i].mediaType = item.mediaType;
   });
   if (homeAboutFolder[0]) slots.homeAboutMain = homeAboutFolder[0];
   if (homeAboutFolder[1]) slots.homeAboutSecondary = homeAboutFolder[1];
@@ -364,16 +452,15 @@ export function resolveSiteMediaFromPaths(
     testimonials[i].image = url;
   });
 
-  const programs = base.programs.map((p) => {
+  const programs: ProgramWithMedia[] = base.programs.map((p) => {
     const bucket = programBuckets[p.id];
-    if (bucket.length > 0) {
-      return {
-        ...p,
-        image: bucket[0],
-        gallery: bucket.slice(0, 3),
-      };
-    }
-    return p;
+    const videos = programVideoBuckets[p.id];
+    return {
+      ...p,
+      image: bucket.length > 0 ? bucket[0] : p.image,
+      gallery: bucket.length > 0 ? bucket.slice(0, 3) : p.gallery,
+      videos,
+    };
   });
 
   return {
@@ -382,8 +469,9 @@ export function resolveSiteMediaFromPaths(
     slides,
     programs,
     gallery: [...uploadedGallery, ...base.gallery],
+    videos: uploadedVideos,
     testimonials,
-    uploadedCount: imagePaths.length,
+    uploadedCount: mediaPaths.length,
   };
 }
 
@@ -412,8 +500,29 @@ function writeCachedPaths(paths: string[]) {
   }
 }
 
+async function fetchFolderContentsFallback(
+  repo: string,
+  branch: string,
+  dir: string,
+): Promise<string[]> {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(dir)}?ref=${encodeURIComponent(branch)}`,
+      { headers: { Accept: "application/vnd.github+json" } },
+    );
+    if (!res.ok) return [];
+    const items = (await res.json()) as GitHubContentEntry[];
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter((item) => item.type === "file" && MEDIA_EXT_RE.test(item.name))
+      .map((item) => item.path);
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchGitHubImagePaths(): Promise<string[]> {
-  const { repo, branch, imagesDir } = getGitHubConfig();
+  const { repo, branch, imagesDir, videosDir } = getGitHubConfig();
   const cached = readCachedPaths();
   if (cached && Date.now() - cached.timestamp < FRESH_MS) {
     return cached.paths;
@@ -428,28 +537,29 @@ export async function fetchGitHubImagePaths(): Promise<string[]> {
     if (treeRes.ok) {
       const data = (await treeRes.json()) as { tree?: GitHubTreeEntry[] };
       if (Array.isArray(data.tree)) {
-        const prefix = `${imagesDir.replace(/^\/+|\/+$/g, "")}/`;
+        const imgPrefix = `${imagesDir.replace(/^\/+|\/+$/g, "")}/`;
+        const vidPrefix = `${videosDir.replace(/^\/+|\/+$/g, "")}/`;
         const paths = data.tree
-          .filter((entry) => entry.type === "blob" && entry.path.startsWith(prefix) && IMAGE_EXT_RE.test(entry.path))
+          .filter(
+            (entry) =>
+              entry.type === "blob" &&
+              (entry.path.startsWith(imgPrefix) || entry.path.startsWith(vidPrefix)) &&
+              MEDIA_EXT_RE.test(entry.path),
+          )
           .map((entry) => entry.path);
         writeCachedPaths(paths);
         return paths;
       }
     }
 
-    const contentsRes = await fetch(
-      `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(imagesDir)}?ref=${encodeURIComponent(branch)}`,
-      { headers: { Accept: "application/vnd.github+json" } },
-    );
-    if (contentsRes.ok) {
-      const items = (await contentsRes.json()) as GitHubContentEntry[];
-      if (Array.isArray(items)) {
-        const paths = items
-          .filter((item) => item.type === "file" && IMAGE_EXT_RE.test(item.name))
-          .map((item) => item.path);
-        writeCachedPaths(paths);
-        return paths;
-      }
+    const [imgItems, vidItems] = await Promise.all([
+      fetchFolderContentsFallback(repo, branch, imagesDir),
+      fetchFolderContentsFallback(repo, branch, videosDir),
+    ]);
+    const combined = [...imgItems, ...vidItems];
+    if (combined.length > 0) {
+      writeCachedPaths(combined);
+      return combined;
     }
   } catch {
     // Network or rate-limit failure falls back to last cached paths below
@@ -459,7 +569,7 @@ export async function fetchGitHubImagePaths(): Promise<string[]> {
 }
 
 export async function loadGitHubSiteMedia(): Promise<SiteMedia> {
-  const { repo, branch, imagesDir } = getGitHubConfig();
+  const { repo, branch, imagesDir, videosDir } = getGitHubConfig();
   const paths = await fetchGitHubImagePaths();
-  return resolveSiteMediaFromPaths(paths, repo, branch, imagesDir);
+  return resolveSiteMediaFromPaths(paths, repo, branch, imagesDir, videosDir);
 }

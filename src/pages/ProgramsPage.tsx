@@ -79,9 +79,27 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
               className={`overflow-hidden border bg-white shadow-2xl ${t.cardBorder} ${isA ? "rounded-2xl" : "rounded-[2.5rem]"}`}
             >
               <div className="grid lg:grid-cols-2">
-                {/* image side */}
-                <div className="relative min-h-[300px] lg:min-h-[460px]">
-                  <img src={current.image} alt={current.title} className="absolute inset-0 h-full w-full object-cover" />
+                {/* image / video side */}
+                <div
+                  className="relative min-h-[300px] lg:min-h-[460px]"
+                  style={
+                    current.image || current.videos.length > 0
+                      ? undefined
+                      : { background: `linear-gradient(135deg, ${current.colorA}, ${current.colorB})` }
+                  }
+                >
+                  {current.image ? (
+                    <img src={current.image} alt={current.title} className="absolute inset-0 h-full w-full object-cover" />
+                  ) : current.videos.length > 0 ? (
+                    <video
+                      src={current.videos[0]}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : null}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                     <span className={`inline-block px-3 py-1 text-[10px] font-black tracking-[0.25em] ${isA ? "rounded bg-[#EAA200] text-[#0A1F44]" : "rounded-full bg-[#FF7A29]"}`}>
@@ -90,11 +108,13 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
                     <h3 className={`mt-2 text-2xl font-bold sm:text-3xl ${t.displayFont}`}>{current.title}</h3>
                     <p className="mt-1 text-sm italic text-white/80">“{current.tagline}”</p>
                     {/* thumbnails */}
-                    <div className="mt-3 flex gap-2">
-                      {current.gallery.map((g, gi) => (
-                        <img key={gi} src={g} alt="" className={`h-12 w-20 object-cover ${isA ? "rounded-md" : "rounded-xl"} ring-2 ${gi === 0 ? (isA ? "ring-[#EAA200]" : "ring-[#FF7A29]") : "ring-white/40"}`} />
-                      ))}
-                    </div>
+                    {current.gallery.filter(Boolean).length > 0 && (
+                      <div className="mt-3 flex gap-2">
+                        {current.gallery.filter(Boolean).map((g, gi) => (
+                          <img key={gi} src={g} alt="" className={`h-12 w-20 object-cover ${isA ? "rounded-md" : "rounded-xl"} ring-2 ${gi === 0 ? (isA ? "ring-[#EAA200]" : "ring-[#FF7A29]") : "ring-white/40"}`} />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {/* content side */}
@@ -133,6 +153,25 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
                       <Camera className="h-4 w-4" /> VIEW PHOTOS
                     </button>
                   </div>
+                  {current.videos.length > 0 && (
+                    <div className="mt-6 space-y-3">
+                      <p className={`text-[11px] font-black tracking-[0.25em] ${isA ? "text-[#C77F00]" : "text-[#FF7A29]"}`}>
+                        PROGRAM VIDEOS
+                      </p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {current.videos.map((vid) => (
+                          <video
+                            key={vid}
+                            src={vid}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className={`aspect-video w-full bg-black object-cover shadow-md ${isA ? "rounded-lg" : "rounded-2xl"}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -178,7 +217,7 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.35 }}
                         >
-                          <div className={`grid gap-5 border-t p-5 sm:p-6 md:grid-cols-[1fr_220px] ${t.cardBorder}`}>
+                          <div className={`grid gap-5 border-t p-5 sm:p-6 ${p.image ? "md:grid-cols-[1fr_220px]" : ""} ${t.cardBorder}`}>
                             <div>
                               <p className="text-sm italic text-slate-600">“{p.tagline}”</p>
                               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -192,7 +231,9 @@ export default function ProgramsPage({ variant, onNavigate }: { variant: Variant
                                 OPEN FULL SHOWCASE <ChevronRight className="h-4 w-4" />
                               </button>
                             </div>
-                            <img src={p.image} alt={p.title} className={`h-40 w-full object-cover md:h-full ${isA ? "rounded-lg" : "rounded-2xl"}`} />
+                            {p.image && (
+                              <img src={p.image} alt={p.title} className={`h-40 w-full object-cover md:h-full ${isA ? "rounded-lg" : "rounded-2xl"}`} />
+                            )}
                           </div>
                         </motion.div>
                       )}

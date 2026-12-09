@@ -265,11 +265,23 @@ export default function IntroSequence({ onEnter, variant, onVariantChange }: Pro
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.9 }}
               >
-                <img
-                  src={current.image}
-                  alt={current.title}
-                  className="animate-kenburns h-full w-full object-cover"
-                />
+                {current.image &&
+                  (current.mediaType === "video" ? (
+                    <video
+                      src={current.image}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={current.image}
+                      alt={current.title}
+                      className="animate-kenburns h-full w-full object-cover"
+                    />
+                  ))}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#060F24] via-[#060F24]/55 to-[#060F24]/30" />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#060F24]/80 via-transparent to-transparent" />
               </motion.div>
@@ -342,7 +354,17 @@ export default function IntroSequence({ onEnter, variant, onVariantChange }: Pro
                         }`}
                         aria-label={`Go to slide ${i + 1}`}
                       >
-                        <img src={s.image} alt="" className="h-full w-full object-cover" />
+                        {s.image ? (
+                          s.mediaType === "video" ? (
+                            <video src={s.image} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                          ) : (
+                            <img src={s.image} alt="" className="h-full w-full object-cover" />
+                          )
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center bg-[#14306B] text-xs font-black text-[#F6C453]">
+                            0{i + 1}
+                          </span>
+                        )}
                         {i === slide && <div className="absolute inset-0 bg-[#EAA200]/20" />}
                       </button>
                     ))}

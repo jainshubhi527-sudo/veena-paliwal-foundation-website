@@ -48,10 +48,16 @@ export default function AboutPage({ variant, onNavigate }: { variant: Variant; o
               <div className={`flex justify-center py-4 ${isA ? "bg-[#FFF9EF] rounded-xl" : "bg-[#F2FBF5] rounded-[2rem]"}`}>
                 <Logo size={150} />
               </div>
-              <div className={`mt-4 grid grid-cols-2 gap-3`}>
-                <img src={slots.aboutLeft} alt="Village school" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
-                <img src={slots.aboutRight} alt="Unity" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
-              </div>
+              {(slots.aboutLeft || slots.aboutRight) && (
+                <div className={`mt-4 grid gap-3 ${slots.aboutLeft && slots.aboutRight ? "grid-cols-2" : "grid-cols-1"}`}>
+                  {slots.aboutLeft && (
+                    <img src={slots.aboutLeft} alt="Village school" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
+                  )}
+                  {slots.aboutRight && (
+                    <img src={slots.aboutRight} alt="Unity" className={`h-36 w-full object-cover ${isA ? "rounded-xl" : "rounded-3xl"}`} />
+                  )}
+                </div>
+              )}
               <div className={`absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-5 py-2 text-[11px] font-black tracking-[0.25em] text-white shadow-lg ${isA ? "rounded-full bg-[#0A1F44]" : "rounded-full bg-[#FF7A29]"}`}>
                 {isA ? "✦ OUR EMBLEM ✦" : "💛 OUR EMBLEM 💛"}
               </div>
