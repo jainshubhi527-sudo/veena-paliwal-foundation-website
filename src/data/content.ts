@@ -41,7 +41,7 @@ export const INTRO_SLIDES: Slide[] = [
       "https://images.pexels.com/photos/11907240/pexels-photo-11907240.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
     eyebrow: "Seva • Empowerment • Transformation",
     title: "Together for a Better Tomorrow",
-    subtitle: "Walking beside every child, every mother, every village — from sunrise classrooms to self-reliant futures.",
+    subtitle: "Walking beside every child, every family, and every neighbourhood in New Delhi — building self-reliant futures.",
     accent: "Education First",
   },
   {
@@ -49,23 +49,23 @@ export const INTRO_SLIDES: Slide[] = [
       "https://images.pexels.com/photos/20556421/pexels-photo-20556421.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
     eyebrow: "Education & Skill Development",
     title: "Every Child in School, Every Dream in Reach",
-    subtitle: "Learning centres, scholarships, digital literacy and skill labs lighting up rural childhoods.",
-    accent: "12,000+ learners",
+    subtitle: "Learning centres, scholarships, digital literacy and skill workshops lighting up young futures.",
+    accent: "Learning Support",
   },
   {
     image:
       "https://images.pexels.com/photos/7179255/pexels-photo-7179255.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
     eyebrow: "Health & Wellness",
-    title: "Care that Reaches the Last Mile",
-    subtitle: "Mobile health camps, maternal care, eye check-ups and wellness screening for remote families.",
-    accent: "180+ health camps",
+    title: "Care that Reaches Every Neighbourhood",
+    subtitle: "First aid training, wellness awareness, eye check-ups and health screening for local families.",
+    accent: "Community Care",
   },
   {
     image: "",
     eyebrow: "Environment & Livelihoods",
-    title: "Green Hands, Growing Incomes",
-    subtitle: "Tree plantation, clean villages, tailoring units and microfinance for women-led households.",
-    accent: "45,000+ saplings",
+    title: "Green Hands, Compassionate Communities",
+    subtitle: "Urban plantation drives, clean neighbourhoods, skill units and compassionate community care.",
+    accent: "Green & Self-Reliant",
   },
 ];
 
@@ -78,162 +78,133 @@ export interface Program {
   image: string;
   gallery: string[];
   points: string[];
-  stats: { value: number; suffix: string; label: string }[];
   colorA: string;
   colorB: string;
 }
+
+export const FOUNDATION_PROFILE = {
+  legalName: "Veena Paliwal Foundation",
+  entityType: "Non-Profit Organisation",
+  foundedDate: "May 2023",
+  directors: ["Veena Paliwal", "Nikhil Paliwal"],
+  address: "C-25, Parwana Apartments, Mayur Vihar Phase 1, East Delhi, Delhi - 110091",
+  primarySector: "Education & Educational Support Services",
+};
+
+export const EDUCATION_WORK_GALLERY: { src: string; title: string; caption: string }[] = [
+  {
+    src: "https://images.pexels.com/photos/20556421/pexels-photo-20556421.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+    title: "After-School Learning Support",
+    caption: "Guided classroom sessions helping first-generation learners build strong reading, maths, and board-exam confidence.",
+  },
+  {
+    src: "https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+    title: "Books, Stationery & Study Kits",
+    caption: "Providing essential textbooks, notebooks, and learning material so no student drops out for lack of supplies.",
+  },
+  {
+    src: "https://images.pexels.com/photos/5905709/pexels-photo-5905709.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+    title: "Digital Literacy & Stream Awareness",
+    caption: "Helping school students explore streams after Class 10 & 12 alongside spoken-English and computer fundamentals.",
+  },
+];
 
 export const PROGRAMS: Program[] = [
   {
     id: "health",
     icon: "heart-pulse",
     title: "Health & Wellness",
-    short: "Mobile camps, maternal care & screening",
-    tagline: "Healthy families build hopeful villages.",
+    short: "First aid workshops, wellness camps & screening",
+    tagline: "Healthy families build stronger communities.",
     image: "",
     gallery: [],
     points: [
-      "Free mobile health & eye camps in remote blocks every month",
+      "First Aid Workshop for Teachers conducted on 24th July 2026",
+      "Community health & eye check-up camps across East Delhi",
       "Maternal, newborn and adolescent health counselling",
-      "Anaemia, BP & diabetes screening with referral support",
-      "Menstrual health, nutrition and hygiene workshops",
+      "Preventive screening, nutrition and hygiene awareness workshops",
     ],
-    stats: [
-      { value: 180, suffix: "+", label: "Health camps held" },
-      { value: 42, suffix: "K", label: "People screened" },
-      { value: 96, suffix: "%", label: "Follow-up care rate" },
-    ],
-    colorA: "#E11D48",
-    colorB: "#FB7185",
+    colorA: "#041A3B",
+    colorB: "#1D4ED8",
   },
   {
     id: "environment",
     icon: "sprout",
     title: "Environmental Sustainability",
-    short: "Plantation, clean water & green villages",
+    short: "Plantation drives, clean parks & green neighbourhoods",
     tagline: "Plant today, breathe tomorrow.",
     image: "",
     gallery: [],
     points: [
-      "Village plantation drives with native fruit & shade species",
-      "School eco-clubs and kitchen-garden training",
-      "Clean water, waste segregation and plastic-free bazaars",
-      "Pond revival and rainwater harvesting support",
+      "Tree plantation drive at Harit Upvan, Noida on 4th May 2026",
+      "Community plantation drives with native fruit & shade species",
+      "School eco-clubs and kitchen-garden workshops",
+      "Clean neighbourhoods, waste segregation and plastic-free awareness",
     ],
-    stats: [
-      { value: 45, suffix: "K+", label: "Saplings planted" },
-      { value: 120, suffix: "+", label: "Eco-clubs active" },
-      { value: 38, suffix: "", label: "Villages greened" },
-    ],
-    colorA: "#059669",
-    colorB: "#34D399",
+    colorA: "#0F3C8C",
+    colorB: "#2563EB",
   },
   {
     id: "education",
     icon: "book-open",
     title: "Education & Skill Development",
-    short: "Learning centres, scholarships & labs",
-    tagline: "No child out of school, no youth without skill.",
+    short: "Core focus · Learning support, streams & free study resources",
+    tagline: "Every learner supported, every pathway illuminated.",
     image: "",
     gallery: [],
     points: [
-      "After-school learning centres for first-generation learners",
-      "Scholarships, uniforms, books & exam mentoring",
-      "Digital literacy and spoken-English labs for youth",
-      "Career guidance, tailoring, computer & craft skills",
+      "Core focus on Education & Educational Support Services",
+      "After-school learning support, books & study kits for students in East Delhi",
+      "Digital literacy, spoken-English and foundational skill workshops for youth",
+      "Stream information, career pathways & free online study resources across courses",
     ],
-    stats: [
-      { value: 12, suffix: "K+", label: "Learners supported" },
-      { value: 64, suffix: "", label: "Learning centres" },
-      { value: 91, suffix: "%", label: "Pass improvement" },
-    ],
-    colorA: "#2563EB",
-    colorB: "#60A5FA",
+    colorA: "#1D4ED8",
+    colorB: "#3B82F6",
   },
   {
     id: "legal",
     icon: "scale",
     title: "Legal Aid & Advocacy",
-    short: "Rights awareness & free legal help",
+    short: "Rights awareness & free legal guidance",
     tagline: "Justice should never depend on income.",
     image: "",
     gallery: [],
     points: [
       "Free legal aid clinics for women & senior citizens",
-      "Awareness on rights, entitlements & government schemes",
-      "Support for documentation: IDs, pensions & certificates",
-      "Community paralegal volunteers in every cluster",
+      "Awareness on rights, entitlements & government welfare schemes",
+      "Support for essential documentation: IDs, pensions & certificates",
+      "Community paralegal volunteers across East Delhi neighbourhoods",
     ],
-    stats: [
-      { value: 3200, suffix: "+", label: "Cases guided" },
-      { value: 210, suffix: "+", label: "Aid clinics" },
-      { value: 75, suffix: "+", label: "Villages covered" },
-    ],
-    colorA: "#7C3AED",
-    colorB: "#A78BFA",
+    colorA: "#0B2E6B",
+    colorB: "#0284C7",
   },
   {
     id: "livelihood",
     icon: "coins",
     title: "Livelihoods & Microfinance",
-    short: "Women enterprises & self-help groups",
-    tagline: "Small loans, big transformations.",
+    short: "Skills, microfinance & community care",
+    tagline: "Small steps, lasting dignity.",
     image: "",
     gallery: [],
     points: [
-      "Women self-help groups with savings & credit discipline",
-      "Tailoring, food processing & handicraft micro-units",
-      "Interest-friendly micro-loans with business mentoring",
-      "Market linkage through fairs, stalls & online help",
+      "Winter care drive: radium belts & sweaters for street dogs (6th Dec)",
+      "Women SHGs, savings discipline & microfinance access",
+      "Tailoring, food processing & handicraft skill units",
+      "Micro-enterprise guidance & fair-market linkage",
     ],
-    stats: [
-      { value: 2400, suffix: "+", label: "Women entrepreneurs" },
-      { value: 185, suffix: "", label: "Self-help groups" },
-      { value: 98, suffix: "%", label: "Repayment rate" },
-    ],
-    colorA: "#D97706",
-    colorB: "#FBBF24",
+    colorA: "#1E40AF",
+    colorB: "#38BDF8",
   },
 ];
 
 export const GALLERY: { src: string; tag: string; title: string }[] = [];
 
-export const TESTIMONIALS = [
-  {
-    name: "Meena Devi",
-    role: "Tailoring Unit Graduate, SHG Leader",
-    quote:
-      "I had never stepped out to earn. Today my stitching unit supports my two daughters' school fees. The Foundation did not just give a machine — it gave me courage.",
-    image: "",
-  },
-  {
-    name: "Ramesh Kumar",
-    role: "Parent, Learning Centre",
-    quote:
-      "My son could barely read in Class 4. Within a year at the evening centre he topped his class. The teachers treat every child like their own.",
-    image: "",
-  },
-  {
-    name: "Dr. Anita Sharma",
-    role: "Volunteer Doctor, Health Camps",
-    quote:
-      "In 40 camps I have watched fear turn into trust. Elderly women who had never seen a doctor now come for regular check-ups. That is real transformation.",
-    image: "",
-  },
-];
+export const TESTIMONIALS: { name: string; role: string; quote: string; image: string }[] = [];
 
 export const TIMELINE = [
-  { year: "2016", title: "A promise named Veena", text: "Family-led weekend tuition for 18 children under a peepal tree — the seed of the Foundation." },
-  { year: "2018", title: "First health camp", text: "120 villagers screened in a single day. Mobile health becomes our second pillar." },
-  { year: "2020", title: "Standing with villages in crisis", text: "Ration kits, tele-counselling and study packs reach 6,000+ families during difficult months." },
-  { year: "2022", title: "Five pillars formalised", text: "Health, Environment, Education, Legal Aid and Livelihoods unite under one mission." },
-  { year: "2024", title: "Women-led enterprises bloom", text: "185 self-help groups and 12 tailoring micro-units cross 2,400 entrepreneurs." },
-  { year: "2026", title: "Together for a Better Tomorrow", text: "60,000+ lives touched. And we are only getting started." },
-];
-
-export const STATS = [
-  { value: 60000, suffix: "+", label: "Lives touched" },
-  { value: 240, suffix: "+", label: "Villages reached" },
-  { value: 185, suffix: "", label: "Women SHGs" },
-  { value: 45000, suffix: "+", label: "Trees planted" },
+  { year: "May 2023", title: "Foundation Established", text: "Founded in May 2023 in East Delhi by Veena Paliwal and Nikhil Paliwal, anchored in Education & Educational Support Services." },
+  { year: "Education", title: "Learning & Student Resources", text: "Launched community learning support in East Delhi alongside digital stream & career information and free online study resources." },
+  { year: "Health", title: "Community health & training", text: "Expanded into wellness screening, awareness drives, and our First Aid Workshop for Teachers (24th July 2026)." },
+  { year: "Environment", title: "Greener Delhi NCR", text: "Mobilised volunteers for urban greening, including our plantation drive at Harit Upvan, Noida (4th May 2026)." },
+  { year: "Care", title: "Five pillars in New Delhi", text: "Health, Environment, Education, Legal Aid and Livelihoods — including winter care for street dogs on 6th December." },
 ];

@@ -34,7 +34,7 @@ export default function GalleryPage({ variant }: { variant: Variant }) {
       <PageHero
         variant={variant}
         eyebrow="GALLERY · MOMENTS OF SEVA"
-        title={isA ? <>Smiles, soil & <em className="text-[#F6C453]">sunshine</em></> : <>Smiles, soil & sunshine 📸</>}
+        title={isA ? <>Smiles, soil & <em className="text-[#93C5FD]">sunshine</em></> : <>Smiles, soil & sunshine 📸</>}
         subtitle="Real camps, real classrooms, real changemakers. Filter by program and click any photo or video to view it large."
         image={slots.galleryHero}
       />
@@ -60,13 +60,13 @@ export default function GalleryPage({ variant }: { variant: Variant }) {
                   } ${
                     active
                       ? isA
-                        ? "bg-[#0A1F44] text-white shadow-lg"
+                        ? "bg-[#041A3B] text-white shadow-lg"
                         : "bg-[#FF7A29] text-white shadow-lg"
                       : "border bg-white text-slate-600 hover:-translate-y-0.5 hover:shadow-md " + t.cardBorder
                   }`}
                 >
                   {f}
-                  <span className={`rounded-full px-1.5 text-[10px] ${active ? "bg-white/25" : isA ? "bg-[#0A1F44]/10" : "bg-[#065F46]/10"}`}>
+                  <span className={`rounded-full px-1.5 text-[10px] ${active ? "bg-white/25" : isA ? "bg-[#041A3B]/10" : "bg-[#065F46]/10"}`}>
                     {count}
                   </span>
                 </button>
@@ -108,11 +108,11 @@ export default function GalleryPage({ variant }: { variant: Variant }) {
                   />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-80 transition group-hover:opacity-100" />
-                <span className={`absolute left-3 top-3 px-3 py-1 text-[10px] font-black tracking-[0.2em] text-white ${isA ? "rounded bg-[#EAA200] text-[#0A1F44]" : "rounded-full bg-[#FF7A29]"}`}>
+                <span className={`absolute left-3 top-3 px-3 py-1 text-[10px] font-black tracking-[0.2em] ${isA ? "rounded bg-white/95 text-[#041A3B] shadow" : "rounded-full bg-[#FF7A29] text-white"}`}>
                   {g.mediaType === "video" ? `VIDEO · ${g.tag.toUpperCase()}` : g.tag.toUpperCase()}
                 </span>
                 {g.mediaType === "video" ? (
-                  <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0A1F44] shadow-xl transition group-hover:scale-110">
+                  <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#041A3B] shadow-xl transition group-hover:scale-110">
                     <Play className="ml-0.5 h-6 w-6 fill-current" />
                   </span>
                 ) : (
@@ -189,7 +189,7 @@ export default function GalleryPage({ variant }: { variant: Variant }) {
               )}
               <div className="flex items-center justify-between gap-4 p-5">
                 <div>
-                  <span className={`inline-block px-3 py-1 text-[10px] font-black tracking-[0.25em] ${isA ? "rounded bg-[#0A1F44] text-[#F6C453]" : "rounded-full bg-[#065F46] text-white"}`}>
+                  <span className={`inline-block px-3 py-1 text-[10px] font-black tracking-[0.25em] ${isA ? "rounded bg-[#041A3B] text-[#93C5FD]" : "rounded-full bg-[#065F46] text-white"}`}>
                     {filtered[lightbox].tag.toUpperCase()}
                   </span>
                   <p className="mt-2 text-base font-black text-slate-900">{filtered[lightbox].title}</p>

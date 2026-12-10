@@ -2,10 +2,11 @@ import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin, Phone, Mail, Clock, Send, CheckCircle2, ChevronDown,
-  MessageCircleHeart, HandHeart, CalendarCheck, Loader2, AlertCircle,
+  MessageCircleHeart, HandHeart, CalendarCheck, Loader2, AlertCircle, AtSign,
 } from "lucide-react";
 import { Reveal, SectionHeading, PageHero } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
+import { FOUNDATION_PROFILE } from "../data/content";
 import { useSiteMedia } from "../context/SiteMediaContext";
 import {
   CONTACT_SUBJECTS,
@@ -17,20 +18,20 @@ import {
 
 const FAQS = [
   {
-    q: "How can I request a health camp or program in my village?",
-    a: "Simply send us a message with your village name, block/district and approximate number of people. Our field team calls back within 1–2 working days to plan dates with your panchayat or school.",
+    q: "How can I request a workshop, camp or drive in New Delhi?",
+    a: "Simply send us a message with your neighbourhood, school or organisation details. Our New Delhi team gets back to you promptly to plan dates together.",
   },
   {
-    q: "Do you charge any fee for camps, tuitions or legal aid?",
-    a: "No. All Foundation services — health camps, learning centres, plantation, legal guidance and SHG training — are completely free for the community, forever.",
+    q: "Do you charge any fee for camps, tuitions or workshops?",
+    a: "No. All Foundation services — health & first aid workshops, learning support, plantation drives, legal guidance and community care — are free for the community.",
   },
   {
-    q: "Can our school or organisation partner with the Foundation?",
-    a: "Yes! We love partnering with schools, CSR teams and local groups. Choose 'Partnership' in the subject dropdown and tell us your idea — we will schedule a meeting.",
+    q: "Can our school, company or family support the Foundation through funding?",
+    a: "Yes. We are open to grants, CSR partnerships and voluntary funding support to help expand our programmes in New Delhi. Choose 'Funding / CSR Partnership' in the subject dropdown and we will gladly connect.",
   },
   {
     q: "How do I volunteer as a teacher, doctor or helper?",
-    a: "Mention 'Volunteering' in your message along with your skill and city. Weekend and remote volunteering options are available for most programs.",
+    a: "Mention 'Volunteering' in your message along with your skill and availability. Weekend and local volunteering options in Delhi NCR are available across our programmes.",
   },
 ];
 
@@ -143,7 +144,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
       bad
         ? "border-red-400 focus:border-red-500"
         : isA
-          ? "border-[#E3D3A8] focus:border-[#0A1F44]"
+          ? "border-[#DCE4F0] focus:border-[#041A3B]"
           : "border-[#065F46]/15 focus:border-[#FF7A29]"
     }`;
 
@@ -152,8 +153,8 @@ export default function ContactPage({ variant }: { variant: Variant }) {
       <PageHero
         variant={variant}
         eyebrow="CONTACT US · WE REPLY FAST"
-        title={isA ? <>Let's start a <em className="text-[#F6C453]">conversation</em></> : <>Let's start a conversation 💬</>}
-        subtitle="One page, one form, one promise — every message is read by a real human and answered within 1–2 working days."
+        title={isA ? <>Let's start a <em className="text-[#93C5FD]">conversation</em></> : <>Let's start a conversation 💬</>}
+        subtitle="One page, one form, one promise — every message is read by our team in New Delhi."
         image={slots.contactHero}
       />
 
@@ -163,25 +164,26 @@ export default function ContactPage({ variant }: { variant: Variant }) {
           <div className="space-y-4">
             <SectionHeading
               variant={variant}
-              align="left"
+              align="center"
               eyebrow="REACH US DIRECTLY"
-              title={isA ? <>Visit, call or <em className="text-[#C77F00]">write to us</em></> : <>Visit, call or write 📍</>}
+              title={<>Visit, call or <span className="text-[#1D4ED8]">write to us</span></>}
             />
             <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {[
-                { icon: MapPin, h: "Our Address", p: "Seva Bhawan, Near Central Park, Jaipur, Rajasthan 302001" },
-                { icon: Phone, h: "Call Us", p: "+91 141 000 0000 · +91 98290 00000" },
-                { icon: Mail, h: "Email Us", p: "hello@veenapaliwalfoundation.org" },
-                { icon: Clock, h: "Open Hours", p: "Mon – Sat · 9:00 AM – 6:00 PM" },
+                { icon: MapPin, h: "Our Address", p: FOUNDATION_PROFILE.address },
+                { icon: Phone, h: "Call Us", p: "+91 9217967977" },
+                { icon: Mail, h: "Email Us", p: "veenapaliwalfoundation.2@gmail.com" },
+                { icon: Clock, h: "Open Hours", p: "Mon – Sat · 10:00 AM – 2:00 PM" },
+                { icon: AtSign, h: "Instagram", p: "@veenapaliwalfoundation" },
               ].map((c, i) => (
-                <Reveal key={c.h} delay={i * 0.06}>
-                  <div className={`flex h-full gap-3.5 border bg-white p-5 shadow-md ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center text-white ${isA ? "rounded-lg bg-[#0A1F44]" : "rounded-2xl"}`} style={isA ? {} : { background: ["#065F46", "#FF7A29", "#E9A100", "#0A7A5B"][i] }}>
+                <Reveal key={c.h} delay={i * 0.06} className={i === 4 ? "sm:col-span-2 lg:col-span-1 xl:col-span-2" : ""}>
+                  <div className="flex h-full gap-3.5 rounded-xl border border-[#DCE4F0] bg-white p-5 shadow-md">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#041A3B] text-white">
                       <c.icon className="h-5 w-5" />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <p className={`text-[13px] font-black ${t.primaryText}`}>{c.h.toUpperCase()}</p>
-                      <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{c.p}</p>
+                      <p className="mt-1 break-words text-[13.5px] leading-relaxed text-slate-600">{c.p}</p>
                     </div>
                   </div>
                 </Reveal>
@@ -190,16 +192,16 @@ export default function ContactPage({ variant }: { variant: Variant }) {
 
             {/* mini highlights */}
             <Reveal delay={0.15}>
-              <div className={`grid grid-cols-3 gap-3 bg-gradient-to-r p-4 text-center text-white ${t.gradientCta} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
+              <div className={`grid grid-cols-3 gap-3 bg-gradient-to-r p-4 text-center text-white ${t.gradientCta} rounded-xl`}>
                 {[
-                  { icon: MessageCircleHeart, v: "< 48 hrs", l: "Reply time" },
-                  { icon: HandHeart, v: "100%", l: "Free services" },
-                  { icon: CalendarCheck, v: "6 days", l: "Open weekly" },
+                  { icon: MessageCircleHeart, v: "Prompt", l: "Personal reply" },
+                  { icon: HandHeart, v: "Open", l: "CSR & grants" },
+                  { icon: CalendarCheck, v: "Mon–Sat", l: "New Delhi" },
                 ].map((s) => (
                   <div key={s.l}>
                     <s.icon className="mx-auto h-5 w-5 opacity-80" />
                     <p className="mt-1 text-base font-black">{s.v}</p>
-                    <p className="text-[10px] font-bold tracking-[0.2em] text-white/60">{s.l.toUpperCase()}</p>
+                    <p className="text-[10px] font-bold tracking-[0.2em] text-white/70">{s.l.toUpperCase()}</p>
                   </div>
                 ))}
               </div>
@@ -207,16 +209,16 @@ export default function ContactPage({ variant }: { variant: Variant }) {
 
             {/* map-like card */}
             <Reveal delay={0.2}>
-              <div className={`relative overflow-hidden border ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
+              <div className={`relative overflow-hidden border ${t.cardBorder} rounded-xl`}>
                 {slots.contactRegion ? (
-                  <img src={slots.contactRegion} alt="Jaipur region" className="h-44 w-full object-cover" />
+                  <img src={slots.contactRegion} alt="New Delhi region" className="h-44 w-full object-cover" />
                 ) : (
                   <div className={`h-32 w-full bg-gradient-to-r ${t.gradientCta}`} />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-white">
-                  <MapPin className={`h-5 w-5 ${isA ? "text-[#F6C453]" : "text-[#FFC93C]"}`} />
-                  <p className="text-[13px] font-bold">Serving Jaipur district + 240 villages across Rajasthan</p>
+                  <MapPin className="h-5 w-5 text-[#93C5FD]" />
+                  <p className="text-[13px] font-bold">Serving communities across New Delhi &amp; NCR</p>
                 </div>
               </div>
             </Reveal>
@@ -225,7 +227,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
           {/* right: form */}
           <Reveal delay={0.1}>
             <div className={`relative overflow-hidden border bg-white shadow-2xl ${t.cardBorder} ${isA ? "rounded-2xl" : "rounded-[2.5rem]"}`}>
-              <div className={`px-6 py-5 text-white sm:px-8 ${isA ? "bg-[#0A1F44]" : "bg-[#065F46]"}`}>
+              <div className={`px-6 py-5 text-white sm:px-8 ${isA ? "bg-[#041A3B]" : "bg-[#065F46]"}`}>
                 <p className={`text-lg font-bold ${t.displayFont}`}>Send us a message</p>
                 <p className="text-[13px] text-white/65">Fields marked * are required. We never share your details.</p>
               </div>
@@ -242,9 +244,9 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.15 }}
-                      className={`flex h-20 w-20 items-center justify-center rounded-full ${isA ? "bg-[#0A1F44]" : "bg-[#065F46]"}`}
+                      className={`flex h-20 w-20 items-center justify-center rounded-full ${isA ? "bg-[#041A3B]" : "bg-[#065F46]"}`}
                     >
-                      <CheckCircle2 className={`h-10 w-10 ${isA ? "text-[#F6C453]" : "text-[#FFC93C]"}`} />
+                      <CheckCircle2 className={`h-10 w-10 ${isA ? "text-[#93C5FD]" : "text-[#FFC93C]"}`} />
                     </motion.span>
                     <h3 className={`mt-5 text-2xl font-bold ${t.displayFont} ${t.primaryText}`}>
                       Thank you, {form.name.split(" ")[0] || "friend"}!
@@ -253,7 +255,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                       Your message about <strong>“{form.subject}”</strong> has been received. Our team will reach out on{" "}
                       <strong>{form.phone.trim()}</strong> within 1–2 working days.
                     </p>
-                    <div className={`mt-5 w-full max-w-sm border p-4 text-left text-[13px] text-slate-600 ${isA ? "rounded-lg border-[#E9D9AE] bg-[#FFF9EF]" : "rounded-2xl border-[#065F46]/10 bg-[#F7FCF9]"}`}>
+                    <div className={`mt-5 w-full max-w-sm border p-4 text-left text-[13px] text-slate-600 ${isA ? "rounded-lg border-[#DCE4F0] bg-[#F4F8FF]" : "rounded-2xl border-[#065F46]/10 bg-[#F7FCF9]"}`}>
                       “{form.message.slice(0, 160)}{form.message.length > 160 ? "…" : ""}”
                     </div>
                     <button
@@ -372,7 +374,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                         disabled={submitting}
                         value={form.message}
                         onChange={set("message")}
-                        placeholder="Tell us your village / need / idea in a few lines…"
+                        placeholder="Tell us your neighbourhood / need / idea in a few lines…"
                         aria-invalid={Boolean(errors.message)}
                         className={`${inputCls(errors.message)} resize-none`}
                       />
@@ -426,7 +428,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
           <SectionHeading
             variant={variant}
             eyebrow="BEFORE YOU ASK"
-            title={isA ? <>Frequently asked <em className="text-[#C77F00]">questions</em></> : <>Frequently asked questions ❓</>}
+            title={isA ? <>Frequently asked <em className="text-[#1D4ED8]">questions</em></> : <>Frequently asked questions ❓</>}
           />
           <div className="mt-8 space-y-3">
             {FAQS.map((f, i) => {
@@ -435,7 +437,7 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                 <Reveal key={f.q} delay={i * 0.05}>
                   <div className={`overflow-hidden border bg-white shadow-sm ${t.cardBorder} ${isA ? "rounded-xl" : "rounded-3xl"}`}>
                     <button onClick={() => setOpenFaq(open ? null : i)} className="flex w-full items-center gap-3 p-5 text-left">
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center text-sm font-black text-white ${isA ? "rounded-lg bg-[#0A1F44]" : "rounded-xl bg-[#FF7A29]"}`}>Q</span>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center text-sm font-black text-white ${isA ? "rounded-lg bg-[#041A3B]" : "rounded-xl bg-[#FF7A29]"}`}>Q</span>
                       <span className={`flex-1 text-[14.5px] font-bold ${t.primaryText}`}>{f.q}</span>
                       <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
                     </button>

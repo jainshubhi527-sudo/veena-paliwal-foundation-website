@@ -4,7 +4,7 @@ export const CONTACT_SUBJECTS = [
   "Health support",
   "Legal guidance",
   "Livelihood / SHG help",
-  "Partnership",
+  "Funding / CSR Partnership",
   "Volunteering",
   "Other question",
 ] as const;

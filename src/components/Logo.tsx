@@ -10,10 +10,10 @@ interface LogoProps {
  * figures, golden leaves and navy caring hands over a gold horizon.
  */
 export default function Logo({ size = 120, variant = "full", light = false }: LogoProps) {
-  const navy = light ? "#FFFFFF" : "#0A1F44";
-  const navySoft = light ? "#FFE9AE" : "#14306B";
-  const gold = "#EAA200";
-  const goldLight = "#F6C453";
+  const navy = light ? "#FFFFFF" : "#041A3B";
+  const navySoft = light ? "#F5B727" : "#0A2857";
+  const gold = "#E8A108";
+  const goldLight = "#F5B727";
 
   const mark = (
     <svg viewBox="0 0 240 200" width={size} height={(size * 200) / 240} fill="none" aria-label="Veena Paliwal Foundation emblem">
@@ -45,12 +45,12 @@ export default function Logo({ size = 120, variant = "full", light = false }: Lo
         d="M46 118 C 66 122, 96 132, 112 168 C 92 158, 62 146, 46 118 Z"
         fill={gold}
       />
-      <path d="M52 128 C 70 136, 88 146, 104 162" stroke="#FFF9EF" strokeWidth="3" strokeLinecap="round" />
+      <path d="M52 128 C 70 136, 88 146, 104 162" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
       <path
         d="M194 118 C 174 122, 144 132, 128 168 C 148 158, 178 146, 194 118 Z"
         fill={gold}
       />
-      <path d="M188 128 C 170 136, 152 146, 136 162" stroke="#FFF9EF" strokeWidth="3" strokeLinecap="round" />
+      <path d="M188 128 C 170 136, 152 146, 136 162" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
       {/* navy hands */}
       <path
         d="M14 130 C 20 158, 52 180, 104 186 C 96 176, 76 168, 64 160 C 76 158, 88 160, 98 168 C 84 152, 60 138, 26 124 C 20 121, 12 124, 14 130 Z"
