@@ -73,6 +73,7 @@ export default function Footer({ onNavigate }: Props) {
                   ["home", "Home"],
                   ["about", "About Us"],
                   ["programs", "Our Work & Programs"],
+                  ["volunteer", "Volunteer With Us"],
                   ["gallery", "Gallery"],
                   ["contact", "Contact Us"],
                 ] as [PageKey, string][]

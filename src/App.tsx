@@ -8,6 +8,7 @@ import AboutPage from "./pages/AboutPage";
 import ProgramsPage from "./pages/ProgramsPage";
 import GalleryPage from "./pages/GalleryPage";
 import ContactPage from "./pages/ContactPage";
+import VolunteerPage from "./pages/VolunteerPage";
 import type { Variant } from "./themes";
 import type { EducationTab, StreamCategoryId } from "./components/EducationSection";
 import { SiteMediaProvider } from "./context/SiteMediaContext";
@@ -23,6 +24,7 @@ function parseHashRoute(): { page: PageKey; options?: NavigateOptions; hasDeepHa
   const raw = window.location.hash.replace(/^#\/?/, "").toLowerCase().trim();
   if (!raw) return { page: "home", hasDeepHash: false };
   if (raw === "about") return { page: "about", hasDeepHash: true };
+  if (raw === "volunteer") return { page: "volunteer", hasDeepHash: true };
   if (raw === "gallery") return { page: "gallery", hasDeepHash: true };
   if (raw === "contact") return { page: "contact", hasDeepHash: true };
   if (raw === "our-work" || raw === "programs") {
@@ -51,6 +53,7 @@ function parseHashRoute(): { page: PageKey; options?: NavigateOptions; hasDeepHa
 
 function toHashRoute(page: PageKey, options?: NavigateOptions): string {
   if (page === "about") return "#about";
+  if (page === "volunteer") return "#volunteer";
   if (page === "gallery") return "#gallery";
   if (page === "contact") return "#contact";
   if (page === "programs") {
@@ -177,8 +180,9 @@ export default function App() {
                 targetNonce={programTarget.nonce}
               />
             )}
+            {page === "volunteer" && <VolunteerPage variant={variant} />}
             {page === "gallery" && <GalleryPage variant={variant} />}
-            {page === "contact" && <ContactPage variant={variant} />}
+            {page === "contact" && <ContactPage variant={variant} onNavigate={navigate} />}
           </motion.main>
         </AnimatePresence>
 

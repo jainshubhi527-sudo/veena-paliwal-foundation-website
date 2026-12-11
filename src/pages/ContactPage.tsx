@@ -2,12 +2,14 @@ import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin, Phone, Mail, Clock, Send, CheckCircle2, ChevronDown,
-  MessageCircleHeart, HandHeart, CalendarCheck, Loader2, AlertCircle, AtSign,
+  MessageCircleHeart, HandHeart, CalendarCheck, Loader2, AlertCircle, AtSign, ArrowRight,
 } from "lucide-react";
 import { Reveal, SectionHeading, PageHero } from "../components/ui";
 import { THEMES, type Variant } from "../themes";
 import { FOUNDATION_PROFILE } from "../data/content";
 import { useSiteMedia } from "../context/SiteMediaContext";
+import type { PageKey } from "../components/Navbar";
+import type { NavigateOptions } from "../App";
 import {
   CONTACT_SUBJECTS,
   isValidEmail,
@@ -31,7 +33,7 @@ const FAQS = [
   },
   {
     q: "How do I volunteer as a teacher, doctor or helper?",
-    a: "Mention 'Volunteering' in your message along with your skill and availability. Weekend and local volunteering options in Delhi NCR are available across our programmes.",
+    a: "Visit our dedicated Volunteer section to choose your sector (Health, Environment, Education, Legal Aid, Livelihoods, or Local Community Support) and register directly. Small negotiable fees/honorariums can also be discussed if requested.",
   },
 ];
 
@@ -53,7 +55,13 @@ const INITIAL_FORM: ContactFormState = {
   website: "",
 };
 
-export default function ContactPage({ variant }: { variant: Variant }) {
+export default function ContactPage({
+  variant,
+  onNavigate,
+}: {
+  variant: Variant;
+  onNavigate?: (p: PageKey, options?: NavigateOptions) => void;
+}) {
   const t = THEMES[variant];
   const isA = variant === "A";
   const { slots } = useSiteMedia();
@@ -444,7 +452,18 @@ export default function ContactPage({ variant }: { variant: Variant }) {
                     <AnimatePresence>
                       {open && (
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                          <p className={`border-t px-5 py-4 pl-[4.25rem] text-sm leading-relaxed text-slate-600 ${t.cardBorder}`}>{f.a}</p>
+                          <div className={`border-t px-5 py-4 pl-[4.25rem] text-sm leading-relaxed text-slate-600 ${t.cardBorder}`}>
+                            <p>{f.a}</p>
+                            {i === 3 && onNavigate && (
+                              <button
+                                type="button"
+                                onClick={() => onNavigate("volunteer")}
+                                className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-[#041A3B] px-4 py-2 text-xs font-black tracking-wide text-white transition hover:bg-[#1D4ED8]"
+                              >
+                                OPEN VOLUNTEER SECTION <ArrowRight className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </motion.div>
                       )}
                     </AnimatePresence>

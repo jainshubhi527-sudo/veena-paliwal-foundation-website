@@ -122,6 +122,12 @@ export default function HomePage({ variant, onNavigate }: Props) {
                   DISCOVER OUR STORY <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
                 <button
+                  onClick={() => onNavigate("volunteer")}
+                  className="rounded-md border-2 border-[#1D4ED8]/30 bg-white px-7 py-3 text-sm font-black tracking-wide text-[#041A3B] shadow-sm transition hover:border-[#041A3B] hover:bg-[#041A3B] hover:text-white"
+                >
+                  VOLUNTEER WITH US
+                </button>
+                <button
                   onClick={() => onNavigate("contact")}
                   className="rounded-md border-2 border-[#1D4ED8]/30 bg-white px-7 py-3 text-sm font-black tracking-wide text-[#041A3B] shadow-sm transition hover:border-[#041A3B] hover:bg-[#041A3B] hover:text-white"
                 >
@@ -514,9 +520,14 @@ export default function HomePage({ variant, onNavigate }: Props) {
                 <p className={`text-xl font-bold sm:text-2xl ${t.displayFont}`}>Have an idea, a need, or want to support our work in New Delhi?</p>
                 <p className="mt-1 text-sm text-white/80">We welcome CSR partnerships, grants, and community collaborations — reach out to us anytime.</p>
               </div>
-              <button onClick={() => onNavigate("contact")} className={`group flex shrink-0 items-center gap-2 px-8 py-4 text-sm font-black shadow-xl ${t.btnAccent} ${isA ? "rounded-md" : "rounded-full"}`}>
-                CONTACT US <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <button onClick={() => onNavigate("volunteer")} className={`group flex items-center gap-2 border-2 border-white/40 px-6 py-4 text-sm font-black text-white transition hover:bg-white hover:text-[#041A3B] ${isA ? "rounded-md" : "rounded-full"}`}>
+                  VOLUNTEER <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
+                <button onClick={() => onNavigate("contact")} className={`group flex items-center gap-2 px-8 py-4 text-sm font-black shadow-xl ${t.btnAccent} ${isA ? "rounded-md" : "rounded-full"}`}>
+                  CONTACT US <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              </div>
             </div>
           </Reveal>
         </div>
